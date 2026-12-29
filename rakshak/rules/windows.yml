@@ -1,0 +1,195 @@
+title: Autorun entry added to the registry
+id: win_run_key
+level: high
+description: A program was set to start automatically at sign-in.
+tags:
+  - attack.t1547.001
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains|all:
+      - 'reg'
+      - ' add '
+      - '\currentversion\run'
+  condition: selection
+---
+title: Microsoft Defender protection being turned off
+id: win_defender_off
+level: critical
+description: Malware disables antivirus before doing damage.
+tags:
+  - attack.t1562.001
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains|all:
+      - 'set-mppreference'
+      - '-disable'
+  condition: selection
+---
+title: Folder excluded from antivirus scanning
+id: win_defender_exclude
+level: high
+description: Exclusions let malware hide.
+tags:
+  - attack.t1562.001
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains|all:
+      - 'add-mppreference'
+      - '-exclusion'
+  condition: selection
+---
+title: Windows recovery disabled
+id: win_recovery_off
+level: critical
+description: Ransomware blocks recovery.
+tags:
+  - attack.t1490
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains|all:
+      - 'bcdedit'
+      - 'recoveryenabled'
+      - ' no'
+  condition: selection
+---
+title: Event log cleared from the command line
+id: win_wevtutil_clear
+level: critical
+description: Attackers erase evidence.
+tags:
+  - attack.t1070.001
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains|all:
+      - 'wevtutil'
+      - ' cl '
+  condition: selection
+---
+title: Scheduled task created from the command line
+id: win_schtask_create
+level: medium
+description: Tasks are used to persist.
+tags:
+  - attack.t1053.005
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains|all:
+      - 'schtasks'
+      - '/create'
+  condition: selection
+---
+title: User account created from the command line
+id: win_net_user_add
+level: high
+description: A new account can give lasting access.
+tags:
+  - attack.t1136.001
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains|all:
+      - 'net'
+      - ' user '
+      - '/add'
+  condition: selection
+---
+title: mshta running remote content
+id: win_mshta_remote
+level: high
+description: A signed Windows tool is running code from the web.
+tags:
+  - attack.t1218.005
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains|all:
+      - 'mshta'
+      - 'http'
+  condition: selection
+---
+title: regsvr32 loading a remote script
+id: win_regsvr32_remote
+level: high
+description: A signed Windows tool is running code from the web.
+tags:
+  - attack.t1218.010
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains|all:
+      - 'regsvr32'
+      - '/i:http'
+  condition: selection
+---
+title: rundll32 running script code
+id: win_rundll32_script
+level: high
+description: A common way to run code without a file.
+tags:
+  - attack.t1218.011
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains|all:
+      - 'rundll32'
+      - 'javascript:'
+  condition: selection
+---
+title: Windows Firewall being turned off
+id: win_firewall_off
+level: high
+description: The firewall protects the PC from the network.
+tags:
+  - attack.t1562.004
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains|all:
+      - 'netsh'
+      - 'advfirewall'
+      - 'state off'
+  condition: selection
+---
+title: Domain trust discovery
+id: win_domain_recon
+level: medium
+description: Common early step in a network intrusion.
+tags:
+  - attack.t1482
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains|all:
+      - 'nltest'
+      - '/domain_trusts'
+  condition: selection

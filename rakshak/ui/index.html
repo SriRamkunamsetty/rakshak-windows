@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RAKSHAK</title>
+  <link rel="stylesheet" href="/app.css">
+  <script src="/views.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <aside class="sidebar">
+    <div class="brand"><span class="logo" aria-hidden="true"></span><span class="label">RAKSHAK</span></div>
+    <nav id="nav" aria-label="Main"></nav>
+    <div class="side-foot">
+      <p id="conn" class="conn" role="status">Connecting…</p>
+      <button id="theme" class="ghost" type="button">Switch theme</button>
+    </div>
+  </aside>
+  <main id="main" tabindex="-1">
+    <header class="top">
+      <div><h1 id="title">Overview</h1><p id="subtitle" class="muted"></p></div>
+      <button id="selftest" class="primary" type="button">Run self-test</button>
+    </header>
+    <div id="view"></div>
+  </main>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <noscript>RAKSHAK needs JavaScript.</noscript>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!-- Minimal opt-in Sysmon configuration for RAKSHAK (schema 4.50+).
+     Install manually from an elevated prompt ONLY if you want deep telemetry:
+       sysmon64.exe -accepteula -i sysmon-config.xml
+     RAKSHAK never installs Sysmon automatically. -->
+<Sysmon schemaversion="4.50">
+  <HashAlgorithms>SHA256</HashAlgorithms>
+  <EventFiltering>
+    <!-- ID 1: Process Creation -->
+    <RuleGroup groupRelation="or"><ProcessCreate onmatch="exclude" /></RuleGroup>
+    <!-- ID 3: Network Connect (exclude loopback noise) -->
+    <RuleGroup groupRelation="or">
+      <NetworkConnect onmatch="exclude">
+        <DestinationIp condition="is">127.0.0.1</DestinationIp>
+        <DestinationIp condition="is">::1</DestinationIp>
+      </NetworkConnect>
+    </RuleGroup>
+    <!-- ID 10: ProcessAccess targeting LSASS -->
+    <RuleGroup groupRelation="or">
+      <ProcessAccess onmatch="include">
+        <TargetImage condition="end with">\lsass.exe</TargetImage>
+      </ProcessAccess>
+    </RuleGroup>
+    <!-- ID 11: FileCreate in Downloads, Startup, Temp, Decoy folders -->
+    <RuleGroup groupRelation="or">
+      <FileCreate onmatch="include">
+        <TargetFilename condition="contains">\Downloads\</TargetFilename>
+        <TargetFilename condition="contains">\Startup\</TargetFilename>
+        <TargetFilename condition="contains">\RAKSHAK-decoy\</TargetFilename>
+      </FileCreate>
+    </RuleGroup>
+    <!-- ID 12/13/14: Persistence Registry Keys -->
+    <RuleGroup groupRelation="or">
+      <RegistryEvent onmatch="include">
+        <TargetObject condition="contains">\CurrentVersion\Run</TargetObject>
+        <TargetObject condition="contains">\Winlogon\</TargetObject>
+        <TargetObject condition="contains">\Image File Execution Options\</TargetObject>
+      </RegistryEvent>
+    </RuleGroup>
+    <!-- ID 22: DNS Queries (enables live domain IOC matching) -->
+    <RuleGroup groupRelation="or"><DnsQuery onmatch="exclude" /></RuleGroup>
+  </EventFiltering>
+</Sysmon>
