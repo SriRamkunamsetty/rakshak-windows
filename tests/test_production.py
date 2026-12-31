@@ -285,3 +285,75 @@ def test_network_collector_snapshot_filters_loopback(monkeypatch):
     ]
     monkeypatch.setattr("rakshak.collectors.system.psutil.net_connections", lambda kind="inet": fake_conns)
     assert list(NetworkCollector._snapshot()) == [("93.184.216.34", 443, 2)]
+
+
+def test_audit_export_csv_endpoint(client, services):
+    services[1].record("auditor", "csv_check", {"ok": True})
+    resp = client.get("/api/audit/export?format=csv", headers=AUTH)
+    assert resp.status_code == 200
+    assert resp.headers["content-type"].startswith("text/csv")
+    text = resp.text
+    assert text.startswith("# intact=True ")
+    import csv as _csv
+    import io as _io
+
+    rows = list(_csv.reader(_io.StringIO("\n".join(text.splitlines()[1:]))))
+    assert rows[0] == ["seq", "ts", "actor", "event", "detail", "mac"]
+    assert rows[1][2] == "auditor" and rows[1][3] == "csv_check"
+    assert json.loads(rows[1][4]) == {"ok": True}
+    assert "head_mac=" in text
+
+
+def test_cli_verify_manifest(tmp_path, capsys):
+    from rakshak import cli
+
+    sample = tmp_path / "rule.yml"
+    sample.write_text("title: test\n", encoding="utf-8")
+    manifest = integrity.build_manifest(tmp_path)
+    manifest_file = tmp_path / "manifest.json"
+    manifest_file.write_text(json.dumps(manifest), encoding="utf-8")
+
+    assert cli.main(["verify-manifest", str(manifest_file), str(tmp_path)]) == 0
+    assert json.loads(capsys.readouterr().out)["ok"] is True
+
+    sample.write_text("title: tampered\n", encoding="utf-8")
+    assert cli.main(["verify-manifest", str(manifest_file), str(tmp_path)]) == 2
+    assert json.loads(capsys.readouterr().out)["modified"] == ["rule.yml"]
+
+
+def test_service_listeners_and_download_dirs(tmp_path):
+    from rakshak import service
+
+    seen_downloads: list[str] = []
+    seen_ueba: list[str] = []
+
+    class FakeEngine:
+        def __init__(self):
+            self.subs = []
+
+        def subscribe(self, fn):
+            self.subs.append(fn)
+
+        def raise_finding(self, finding, source, example):
+            seen_ueba.append(source)
+
+    class FakeJobs:
+        def submit_download(self, path):
+            seen_downloads.append(str(path))
+
+    class FakeUeba:
+        def inspect(self, ev):
+            seen_ueba.append(ev.kind.value)
+            return []
+
+    eng = FakeEngine()
+    service._wire_engine_listeners(eng, FakeJobs(), FakeUeba())
+    msg = {
+        "type": "event",
+        "data": {"kind": "file_new", "source": "Files", "data": {"path": str(tmp_path / "a.exe")}},
+    }
+    for sub in eng.subs:
+        sub(msg)
+    assert seen_downloads == [str(tmp_path / "a.exe")]
+    assert seen_ueba == ["file_new"]
+    assert isinstance(service._service_download_dirs(), list)

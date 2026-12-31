@@ -88,17 +88,12 @@ def create_app(*, token: str, port: int, store: Store, engine: Engine, audit: Au
         return JSONResponse({"detail": str(error)}, 409)
 
     for route, filename in (("/", "index.html"), ("/app.css", "app.css"), ("/app.js", "app.js"),
-                            ("/views.js", "views.js")):
+                            ("/views.js", "views.js"), ("/logo.svg", "logo.svg")):
         app.add_api_route(route, lambda name=filename: FileResponse(UI_DIR / name))
 
     @app.get("/favicon.ico")
-    def favicon() -> Response:
-        svg = (
-            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
-            '<polygon points="32,4 58,14 54,44 32,60 10,44 6,14" fill="#4f46e5"/>'
-            '<path d="M20 32l9 10 16-20" stroke="#fff" stroke-width="6" fill="none"/></svg>'
-        )
-        return Response(svg, media_type="image/svg+xml")
+    def favicon() -> FileResponse:
+        return FileResponse(UI_DIR / "logo.svg", media_type="image/svg+xml")
 
     @app.exception_handler(AuthError)
     async def auth_error(_: Request, error: AuthError) -> JSONResponse:

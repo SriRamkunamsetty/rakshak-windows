@@ -314,10 +314,13 @@ def _monitoring(app: FastAPI, s: Services) -> None:
         return {"intact": intact, "checked": checked, "entries": s.audit.entries()}
 
     @app.get("/api/audit/export")
-    def export_audit(user: User = VIEWER) -> Response:
+    def export_audit(format: str = "json", user: User = VIEWER) -> Response:
         intact, checked = s.audit.verify()
         entries = s.audit.entries(limit=100_000)
         stamp = dt.datetime.now().strftime("%Y%m%d-%H%M")
+        if format.lower() == "csv":
+            return _download(reports.audit_export_csv(entries, intact, checked),
+                             f"rakshak-audit-{stamp}.csv", "text/csv; charset=utf-8")
         return _download(reports.audit_export_json(entries, intact, checked),
                          f"rakshak-audit-{stamp}.json", "application/json")
 

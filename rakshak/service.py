@@ -17,9 +17,11 @@ import secrets
 import socket
 import sys
 import threading
+import time
 from pathlib import Path
+from typing import Any
 
-from . import acl, sandbox
+from . import acl, cve, sandbox
 from .api import create_app
 from .audit import AuditLog, load_key
 from .collectors import (
@@ -33,6 +35,7 @@ from .config import Paths
 from .detection import Detector
 from .engine import Engine
 from .jobs import JobQueue
+from .models import Event, Kind
 from .response import Responder
 from .safelist import SafeList
 from .scheduler import Scheduler
@@ -54,6 +57,52 @@ def service_data_dir() -> Path:
     return Path.home() / ".local" / "share" / "rakshak-service"
 
 
+def _service_download_dirs() -> list[Path]:
+    """Return real user Downloads folders instead of LocalSystem's systemprofile."""
+    if sys.platform != "win32":
+        dl = Path.home() / "Downloads"
+        return [dl] if dl.is_dir() else []
+    users_root = Path(os.environ.get("SystemDrive", "C:") + r"\Users")
+    skip = {"public", "default", "default user", "all users"}
+    found: list[Path] = []
+    if users_root.is_dir():
+        for entry in sorted(users_root.iterdir()):
+            if entry.is_dir() and entry.name.lower() not in skip:
+                dl = entry / "Downloads"
+                if dl.is_dir():
+                    found.append(dl)
+    if not found:
+        fallback = Path.home() / "Downloads"
+        if fallback.is_dir():
+            found.append(fallback)
+    return found
+
+
+def _wire_engine_listeners(engine: Engine, jobs: JobQueue, ueba: BehaviourEngine) -> None:
+    """Attach auto-download scanning and UEBA baseline learning to the service engine."""
+    def scan_downloads(message: dict[str, Any]) -> None:
+        data = message.get("data", {})
+        if message.get("type") == "event" and data.get("kind") == Kind.FILE_NEW.value \
+                and data.get("source") == "Files":
+            jobs.submit_download(Path(data["data"]["path"]))
+
+    def ueba_observe(message: dict[str, Any]) -> None:
+        if message.get("type") != "event":
+            return
+        raw = message.get("data", {})
+        try:
+            ev_kind = Kind(raw["kind"])
+        except (KeyError, ValueError):
+            return
+        ev = Event(ev_kind, raw.get("source", ""), raw.get("summary", ""),
+                   raw.get("data") or {}, float(raw.get("ts", 0.0)))
+        for finding in ueba.inspect(ev):
+            engine.raise_finding(finding, f"UEBA ({ev.source})", ev.summary)
+
+    engine.subscribe(scan_downloads)
+    engine.subscribe(ueba_observe)
+
+
 def run_service_loop(stop_event: threading.Event, *, port: int = 0) -> None:
     import uvicorn
 
@@ -71,17 +120,30 @@ def run_service_loop(stop_event: threading.Event, *, port: int = 0) -> None:
     responder = Responder(store, audit, paths.quarantine, dynamic_safelist=safelist,
                           require_two_person=True)
     responder.subscribe(engine.publish)
+    _wire_engine_listeners(engine, jobs, ueba)
+    downloads = _service_download_dirs()
     collectors = [
         EventLogCollector(engine.submit),
         ProcessCollector(engine.submit),
         NetworkCollector(engine.submit),
         PersistenceCollector(engine.submit),
-        FileCollector(engine.submit, Path.home() / "Downloads",
+        FileCollector(engine.submit, downloads[0] if downloads else paths.uploads,
                       paths.root / "decoy", watch_removable=True),
     ]
+
+    def scheduled_kev_check() -> None:
+        settings = store.get("settings", "auto_sync") or {}
+        if not settings.get("enabled"):
+            return
+        entries = cve.kev_entries()
+        store.put("feed_status", "cisa_kev", {
+            "count": len(entries), "updated_at": time.time(), "source": "service_scheduler",
+        })
+
     scheduler = Scheduler()
     scheduler.add("firewall_ttl_reaper", 30.0, responder.reap_expired)
     scheduler.add("retention_prune", 3600.0, store.prune_old)
+    scheduler.add("cve_daily_check", 86400.0, scheduled_kev_check)
 
     listener = socket.socket()
     listener.bind(("127.0.0.1", port))

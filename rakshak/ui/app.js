@@ -293,7 +293,6 @@ async function render() {
     const nodes = await VIEWS[page]();
     if (current !== renderId) return;
     const focused = view.contains(document.activeElement) ? document.activeElement.dataset.key : null;
-    view.classList.toggle("enter", view.dataset.page !== page);  // animate on page change only
     view.dataset.page = page;
     view.replaceChildren(...nodes.filter(Boolean));
     if (focused) view.querySelector(`[data-key="${CSS.escape(focused)}"]`)?.focus();

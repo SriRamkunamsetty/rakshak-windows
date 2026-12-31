@@ -69,8 +69,10 @@ class Tray:
 
             image = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
             draw = ImageDraw.Draw(image)
-            draw.polygon([(32, 4), (58, 14), (54, 44), (32, 60), (10, 44), (6, 14)], fill="#6366f1")
-            draw.line([(20, 32), (29, 42), (45, 22)], fill="white", width=6)
+            draw.rounded_rectangle((2, 2, 62, 62), radius=14, fill="#1e1b4b", outline="#6366f1", width=2)
+            draw.polygon([(32, 9), (51, 16), (48, 39), (32, 54), (16, 39), (13, 16)], fill="#4f46e5")
+            draw.polygon([(32, 9), (32, 54), (16, 39), (13, 16)], fill="#06b6d4")
+            draw.line([(23, 32), (30, 39), (42, 24)], fill="#ffffff", width=5)
             items = []
             if self._on_show:
                 items.append(pystray.MenuItem("Open RAKSHAK", lambda *_: self._on_show(),

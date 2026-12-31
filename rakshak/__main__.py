@@ -9,6 +9,7 @@ import secrets
 import socket
 import sys
 import threading
+import time
 import webbrowser
 from pathlib import Path
 from typing import Any
@@ -134,10 +135,19 @@ def main() -> None:
         PersistenceCollector(engine.submit),
     ]
 
+    def scheduled_kev_check() -> None:
+        settings = store.get("settings", "auto_sync") or {}
+        if not settings.get("enabled"):
+            return
+        entries = cve.kev_entries()
+        store.put("feed_status", "cisa_kev", {
+            "count": len(entries), "updated_at": time.time(), "source": "scheduler",
+        })
+
     scheduler = Scheduler()
     scheduler.add("firewall_ttl_reaper", 30.0, responder.reap_expired)
     scheduler.add("retention_prune", 3600.0, store.prune_old)
-    scheduler.add("cve_daily_check", 86400.0, lambda: cve.kev_entries() if False else None)
+    scheduler.add("cve_daily_check", 86400.0, scheduled_kev_check)
 
     listener = socket.socket()
     listener.bind(("127.0.0.1", args.port))

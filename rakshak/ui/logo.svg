@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e1b4b"/>
+      <stop offset="55%" stop-color="#312e81"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="shield" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6366f1"/>
+      <stop offset="55%" stop-color="#4f46e5"/>
+      <stop offset="100%" stop-color="#06b6d4"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.0"/>
+    </linearGradient>
+  </defs>
+  <!-- Clean rounded badge -->
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#bg)"/>
+  <rect x="5" y="5" width="118" height="118" rx="27" fill="none" stroke="#6366f1" stroke-opacity="0.45" stroke-width="2"/>
+  <!-- Geometric outer shield -->
+  <path d="M64 19 L102 33 C102 68 89 93 64 109 C39 93 26 68 26 33 Z" fill="url(#shield)"/>
+  <!-- Subtle left-half facet for crisp 3D depth -->
+  <path d="M64 19 L64 109 C39 93 26 68 26 33 Z" fill="url(#shine)"/>
+  <!-- Inner dark cutout shield outline -->
+  <path d="M64 29 L92 39.5 C92 66 82 85 64 97.5 C46 85 36 66 36 39.5 Z" fill="#0f172a" fill-opacity="0.32" stroke="#e0e7ff" stroke-opacity="0.55" stroke-width="1.8"/>
+  <!-- Clean precision checkmark -->
+  <path d="M47 64 L59 76 L82 50" fill="none" stroke="#ffffff" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

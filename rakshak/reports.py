@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import csv
 import datetime as dt
 import io
 import json
@@ -210,3 +211,23 @@ def audit_export_json(entries: list[dict[str, Any]], intact: bool, checked: int)
         "head_mac": head,
         "entries": list(reversed(entries)),
     }, indent=2)
+
+
+def audit_export_csv(entries: list[dict[str, Any]], intact: bool, checked: int) -> str:
+    """Export the HMAC audit chain as CSV with a comment header carrying the head MAC anchor."""
+    head = entries[0]["mac"] if entries else "0" * 64
+    buf = io.StringIO()
+    buf.write(f"# intact={intact} checked={checked} head_mac={head}\n")
+    writer = csv.writer(buf, lineterminator="\n")
+    writer.writerow(["seq", "ts", "actor", "event", "detail", "mac"])
+    for row in reversed(entries):
+        detail = row.get("detail", {})
+        writer.writerow([
+            row.get("seq", ""),
+            row.get("ts", ""),
+            row.get("actor", ""),
+            row.get("event", ""),
+            json.dumps(detail, sort_keys=True) if isinstance(detail, (dict, list)) else str(detail),
+            row.get("mac", ""),
+        ])
+    return buf.getvalue()

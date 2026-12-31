@@ -25,6 +25,11 @@ def main(argv: list[str] | None = None) -> int:
     scan.add_argument("apk", type=Path)
     chk = sub.add_parser("manifest", help="Print SHA-256 integrity manifest for package files")
     chk.add_argument("root", type=Path, nargs="?", default=Path(__file__).parent)
+    vm = sub.add_parser("verify-manifest", help="Verify files against a saved SHA-256 manifest JSON")
+    vm.add_argument("manifest", type=Path)
+    vm.add_argument("root", type=Path, nargs="?", default=Path(__file__).parent)
+    st = sub.add_parser("selftest", help="Run a static self-test on a sample APK")
+    st.add_argument("apk", type=Path)
 
     args = parser.parse_args(argv)
     paths = Paths(default_data_dir()).create()
@@ -32,6 +37,17 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "manifest":
         print(json.dumps(integrity.build_manifest(args.root), indent=2))
         return 0
+    if args.command == "verify-manifest":
+        expected = json.loads(args.manifest.read_text(encoding="utf-8"))
+        result = integrity.verify_manifest(args.root, expected)
+        print(json.dumps(result, indent=2))
+        return 0 if result["ok"] else 2
+    if args.command == "selftest":
+        report = analyse_isolated(args.apk, {}, timeout=180)
+        ok = report["threat_score"] >= 70
+        print(json.dumps({"ok": ok, "verdict": report["verdict"],
+                          "threat_score": report["threat_score"]}, indent=2))
+        return 0 if ok else 1
     if args.command == "scan":
         report = analyse_isolated(args.apk, {})
         print(json.dumps({
