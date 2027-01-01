@@ -1,0 +1,6 @@
+Jan  1 10:01:02 dns-gw dnsmasq[812]: query[A] www.microsoft.com from 192.168.1.24
+Jan  1 10:01:05 dns-gw dnsmasq[812]: query[A] github.com from 192.168.1.24
+Jan  1 10:02:11 dns-gw dnsmasq[812]: query[TXT] a9f3k2m8q7x4z1v6b5n0c8d2e7g4h1j9k3m6p2r5t8w.data-sync-telemetry.net from 192.168.1.45
+Jan  1 10:02:15 dns-gw dnsmasq[812]: query[TXT] z8x7c6v5b4n3m2k1j0h9g8f7d6s5a4q3w2e1r0t9y8u.data-sync-telemetry.net from 192.168.1.45
+Jan  1 10:02:20 dns-gw dnsmasq[812]: query[TXT] q1w2e3r4t5y6u7i8o9p0a1s2d3f4g5h6j7k8l9z0x1c.data-sync-telemetry.net from 192.168.1.45
+Jan  1 10:03:00 dns-gw dnsmasq[812]: query[A] login.live.com from 192.168.1.24

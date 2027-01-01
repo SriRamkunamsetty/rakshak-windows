@@ -1,0 +1,10 @@
+2027-01-01 10:12:01 user=db_report query="SELECT id, name FROM customers WHERE active = 1;"
+2027-01-01 10:12:05 user=app_svc query="SELECT * FROM invoices WHERE id=10 UNION SELECT username, password FROM admins;"
+2027-01-01 10:12:09 user=temp_ops query="GRANT ALL PRIVILEGES ON prod_db.* TO 'temp_ops'@'%';"
+2027-01-01 10:12:14 user=temp_ops query="SELECT * FROM payroll INTO OUTFILE '/tmp/export.csv';"
+2027-01-01 10:12:18 user=temp_ops query="DROP TABLE audit_archive;"
+2027-01-01 10:12:20 Access denied for user 'svc_backup'@'185.220.101.5'
+2027-01-01 10:12:21 Access denied for user 'svc_backup'@'185.220.101.5'
+2027-01-01 10:12:22 Access denied for user 'svc_backup'@'185.220.101.5'
+2027-01-01 10:12:23 Access denied for user 'svc_backup'@'185.220.101.5'
+2027-01-01 10:12:24 Access denied for user 'svc_backup'@'185.220.101.5'

@@ -20,6 +20,7 @@
       </a>
       <nav class="nav-links">
         <a href="#install">How It Runs</a>
+        <a href="#test-files">Test Files</a>
         <a href="#showcase">Live UI</a>
         <a href="#features">Capabilities</a>
         <a href="#proof">Verified Proof</a>
@@ -117,6 +118,26 @@
             <li>If Windows SmartScreen appears, click <strong>More info &rarr; Run anyway</strong>.</li>
             <li>Leave <strong>Launch RAKSHAK</strong> checked &mdash; it opens right away with no Python or terminal setup.</li>
           </ol>
+          <details class="sac-details" open>
+            <summary>How to check or turn off Smart App Control (Windows 11)</summary>
+            <ol>
+              <li>Press the <strong>Windows key</strong>, type <strong>Windows Security</strong>, and press Enter.</li>
+              <li>Click <strong>App &amp; browser control</strong> in the left sidebar.</li>
+              <li>Under <strong>Smart App Control</strong>, click <strong>Smart App Control settings</strong>.</li>
+              <li>Check the selected mode: if it is <strong>Evaluation</strong> or <strong>Off</strong>, the <code>.exe</code> runs directly. If it is <strong>On</strong>, switching to <strong>Off</strong> removes the <code>code 4551</code> block (or keep it <strong>On</strong> and use <strong>Option 2</strong> instead).</li>
+              <li>Optional quick check in PowerShell (<code>0</code> = Off, <code>1</code> = On, <code>2</code> = Evaluation):</li>
+            </ol>
+            <div class="cmd-block" style="margin-top:8px;">
+              <div class="cmd-head">
+                <span>Check Smart App Control State</span>
+                <button class="copy-btn js-copy" data-target="cmdSac" type="button">Copy</button>
+              </div>
+              <pre id="cmdSac">Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy" -Name VerifiedAndReputablePolicyState</pre>
+            </div>
+            <div class="sac-warn">
+              <strong>Important Windows 11 note:</strong> Once Smart App Control is switched from <strong>On</strong> to <strong>Off</strong>, Microsoft does <em>not</em> allow turning it back On without resetting or reinstalling Windows. For a personal daily PC, keeping it <strong>On</strong> and using <strong>Option 2</strong> is the safest choice.
+            </div>
+          </details>
           <div style="margin-top:auto; padding-top:6px;">
             <a class="btn btn-primary btn-sm js-download" href="https://github.com/SriRamkunamsetty/rakshak-windows/releases/download/v0.3.0/RAKSHAK-Setup-0.3.0.exe" download="RAKSHAK-Setup-0.3.0.exe">
               Download RAKSHAK-Setup-0.3.0.exe
@@ -147,6 +168,73 @@ py -3.12 -m venv .venv; .\.venv\Scripts\pip install -r requirements.txt; .\.venv
           <div class="opt-note">
             <strong>Good to know:</strong> You never need to disable Smart App Control on your PC. Option 2 runs the exact same live application safely under signed Python 3.12.
           </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- DOWNLOADABLE TEST FILES -->
+    <section id="test-files" class="reveal">
+      <div class="sec-head">
+        <div class="sec-k">Hands-On Verification Pack</div>
+        <h2>Download Ready-to-Test Files</h2>
+        <p>Download any file below and upload it inside RAKSHAK to verify live detections, incident clustering, CVE lookup, and PDF/STIX/Sigma exports. All files are harmless, non-executable evaluation artifacts.</p>
+      </div>
+      <div class="files-grid">
+        <article class="file-card">
+          <span class="file-tag apk">APK Scan</span>
+          <div class="file-name">SBI-Rewards-Update.apk</div>
+          <p>Triggers dual-score analysis (<strong>Threat 100/100, Weakness 95/100</strong>), banking-trojan indicators, and PDF/STIX/Sigma export.</p>
+          <div class="file-where">Upload in: <strong>Scan</strong></div>
+          <a class="btn btn-primary btn-sm" href="test-files/SBI-Rewards-Update.apk" download="SBI-Rewards-Update.apk">Download APK</a>
+        </article>
+        <article class="file-card">
+          <span class="file-tag">Web Log</span>
+          <div class="file-name">corporate-web-access.log</div>
+          <p>Auto-detects as <code>web</code> and triggers 5 findings: SQLi, XSS, path traversal, <code>sqlmap</code> scanner, and Log4Shell.</p>
+          <div class="file-where">Upload in: <strong>Scan</strong></div>
+          <a class="btn btn-sm" href="test-files/corporate-web-access.log" download="corporate-web-access.log">Download Log</a>
+        </article>
+        <article class="file-card">
+          <span class="file-tag">SSH Auth</span>
+          <div class="file-name">auth-bruteforce.log</div>
+          <p>Repeated SSH failures plus accepted login from <code>185.220.101.5</code> &mdash; links with the web log inside <strong>Incidents</strong>.</p>
+          <div class="file-where">Upload in: <strong>Scan</strong></div>
+          <a class="btn btn-sm" href="test-files/auth-bruteforce.log" download="auth-bruteforce.log">Download Log</a>
+        </article>
+        <article class="file-card">
+          <span class="file-tag">DNS Log</span>
+          <div class="file-name">dns-tunnel-capture.log</div>
+          <p>Auto-detects as <code>dns</code> and catches high-entropy TXT subdomain tunnelling (<strong>T1071.004</strong>).</p>
+          <div class="file-where">Upload in: <strong>Scan</strong></div>
+          <a class="btn btn-sm" href="test-files/dns-tunnel-capture.log" download="dns-tunnel-capture.log">Download Log</a>
+        </article>
+        <article class="file-card">
+          <span class="file-tag">CloudTrail</span>
+          <div class="file-name">aws-cloudtrail-audit.json</div>
+          <p>Auto-detects as <code>cloud</code> and flags <code>StopLogging</code> (CRITICAL), MFA removal, and new IAM access key.</p>
+          <div class="file-where">Upload in: <strong>Scan</strong></div>
+          <a class="btn btn-sm" href="test-files/aws-cloudtrail-audit.json" download="aws-cloudtrail-audit.json">Download JSON</a>
+        </article>
+        <article class="file-card">
+          <span class="file-tag">Database</span>
+          <div class="file-name">database-queries.log</div>
+          <p>Auto-detects as <code>database</code> and catches SQLi, <code>GRANT ALL</code>, <code>INTO OUTFILE</code>, <code>DROP TABLE</code>, and brute-force logins.</p>
+          <div class="file-where">Upload in: <strong>Scan</strong></div>
+          <a class="btn btn-sm" href="test-files/database-queries.log" download="database-queries.log">Download Log</a>
+        </article>
+        <article class="file-card">
+          <span class="file-tag">Email Log</span>
+          <div class="file-name">phishing-gateway.log</div>
+          <p>Auto-detects as <code>email</code> and flags failed SPF/DKIM/DMARC checks plus risky <code>.exe</code> / <code>.apk</code> attachments.</p>
+          <div class="file-where">Upload in: <strong>Scan</strong></div>
+          <a class="btn btn-sm" href="test-files/phishing-gateway.log" download="phishing-gateway.log">Download Log</a>
+        </article>
+        <article class="file-card">
+          <span class="file-tag">CVE Audit</span>
+          <div class="file-name">requirements-audit.txt</div>
+          <p>5 pinned Python packages checked live against OSV, CISA KEV, and FIRST EPSS exploitation scores.</p>
+          <div class="file-where">Upload in: <strong>Vulnerabilities</strong></div>
+          <a class="btn btn-sm" href="test-files/requirements-audit.txt" download="requirements-audit.txt">Download TXT</a>
         </article>
       </div>
     </section>

@@ -1,0 +1,28 @@
+{
+  "Records": [
+    {
+      "eventTime": "2027-01-01T04:41:10Z",
+      "eventName": "StopLogging",
+      "sourceIPAddress": "185.220.101.5",
+      "userIdentity": { "type": "IAMUser", "userName": "ops-admin" }
+    },
+    {
+      "eventTime": "2027-01-01T04:41:28Z",
+      "eventName": "DeactivateMFADevice",
+      "sourceIPAddress": "185.220.101.5",
+      "userIdentity": { "type": "IAMUser", "userName": "ops-admin" }
+    },
+    {
+      "eventTime": "2027-01-01T04:41:55Z",
+      "eventName": "CreateAccessKey",
+      "sourceIPAddress": "185.220.101.5",
+      "userIdentity": { "type": "IAMUser", "userName": "ops-admin" }
+    },
+    {
+      "eventTime": "2027-01-01T04:42:04Z",
+      "eventName": "ListBuckets",
+      "sourceIPAddress": "192.168.1.24",
+      "userIdentity": { "type": "IAMUser", "userName": "readonly-auditor" }
+    }
+  ]
+}

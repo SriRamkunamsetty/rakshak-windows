@@ -1,0 +1,3 @@
+2027-01-01 09:50:12 from=billing@paypa1-alerts.example to=finance@company.example spf=fail dkim=fail dmarc=fail attachment=Invoice_Q4.exe
+2027-01-01 09:52:04 from=hr-updates@corp-portal.example to=staff@company.example spf=softfail attachment=Policy_Update.apk
+2027-01-01 09:55:31 from=newsletter@trusted.example to=alice@company.example spf=pass dkim=pass dmarc=pass
