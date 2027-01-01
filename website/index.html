@@ -58,19 +58,48 @@
       </div>
 
       <div class="hero-visual reveal in">
+        <div class="radar-arc"></div>
         <div class="radar">
+          <svg class="radar-hud" viewBox="0 0 400 400" aria-hidden="true">
+            <line x1="200" y1="0" x2="200" y2="400" stroke="rgba(94,234,212,0.12)" stroke-width="1"/>
+            <line x1="0" y1="200" x2="400" y2="200" stroke="rgba(94,234,212,0.12)" stroke-width="1"/>
+            <line x1="58" y1="58" x2="342" y2="342" stroke="rgba(94,234,212,0.06)" stroke-width="1" stroke-dasharray="4 6"/>
+            <line x1="342" y1="58" x2="58" y2="342" stroke="rgba(94,234,212,0.06)" stroke-width="1" stroke-dasharray="4 6"/>
+            <circle cx="200" cy="200" r="192" fill="none" stroke="rgba(94,234,212,0.18)" stroke-width="1" stroke-dasharray="2 10"/>
+          </svg>
+          <div class="sonar"></div>
+          <div class="sonar s2"></div>
           <div class="radar-sweep"></div>
-          <div class="ring r1"></div>
-          <div class="ring r2"></div>
-          <div class="ring r3"></div>
+          <div class="ring r1"><span class="sat"></span></div>
+          <div class="ring r2"><span class="sat"></span></div>
+          <div class="ring r3"><span class="sat"></span></div>
+          <span class="blip b1" title="Suspicious file intercepted"></span>
+          <span class="blip b2" title="Hidden malware behaviour detected"></span>
+          <span class="blip b3" title="Threat blocked safely"></span>
           <div class="shield-core">
             <img src="assets/rakshak_logo.png" alt="RAKSHAK shield">
           </div>
         </div>
-        <div class="orb-chip c-tl">5 / 5 Sensors<small>Live Windows Telemetry</small></div>
-        <div class="orb-chip c-tr">YARA 4.5.4<small>Bundled &amp; Active</small></div>
-        <div class="orb-chip c-bl">HMAC-SHA256<small>Signed Audit Chain</small></div>
-        <div class="orb-chip c-br">7 / 8 Win11<small>Elevated Checks Passed</small></div>
+        <div class="orb-chip c-tl">
+          <div class="chip-row"><span class="chip-dot rose"></span>Stops Ransomware</div>
+          <small>Catches locked decoy files before damage spreads</small>
+        </div>
+        <div class="orb-chip c-tr">
+          <div class="chip-row"><span class="chip-dot amber"></span>Catches Spyware APKs</div>
+          <small>Inspects hidden app code before you install</small>
+        </div>
+        <div class="orb-chip c-bl">
+          <div class="chip-row"><span class="chip-dot green"></span>Blocks Bad IPs Safely</div>
+          <small>Only acts on your approval with one-click undo</small>
+        </div>
+        <div class="orb-chip c-br">
+          <div class="chip-row"><span class="chip-dot"></span>Spots Stealth Attacks</div>
+          <small>Flags brute-force logins &amp; hidden startup entries</small>
+        </div>
+        <div class="radar-status">
+          <span class="pulse-dot"></span>
+          <span class="txt" id="radarStatus">Watching Windows processes, files &amp; network live</span>
+        </div>
       </div>
     </section>
 

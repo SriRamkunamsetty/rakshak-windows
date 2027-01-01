@@ -126,4 +126,25 @@
       }
     });
   });
+
+  // Live cycling protection message under the radar shield
+  const radarStatus = document.getElementById("radarStatus");
+  if (radarStatus) {
+    const msgs = [
+      "Watching Windows processes, files & network live",
+      "Checking Downloads & USB drives for hidden malware",
+      "Explaining every alert in plain words & next steps",
+      "Stopping bad IPs & files only with your approval",
+      "100% offline & private — your data stays on your PC",
+    ];
+    let idx = 0;
+    setInterval(() => {
+      radarStatus.classList.add("fade");
+      setTimeout(() => {
+        idx = (idx + 1) % msgs.length;
+        radarStatus.textContent = msgs[idx];
+        radarStatus.classList.remove("fade");
+      }, 280);
+    }, 3400);
+  }
 })();

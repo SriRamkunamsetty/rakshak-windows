@@ -248,73 +248,218 @@ body {
   width: 100%;
   height: 100%;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(10, 53, 50, 0.72) 0%, rgba(4, 20, 19, 0.9) 70%);
+  background: radial-gradient(circle, rgba(10, 53, 50, 0.78) 0%, rgba(4, 20, 19, 0.94) 72%);
   border: 1px solid var(--line-strong);
-  box-shadow: var(--shadow), inset 0 0 80px rgba(94, 234, 212, 0.08);
+  box-shadow: var(--shadow), inset 0 0 84px rgba(94, 234, 212, 0.10);
   overflow: hidden;
   display: grid;
   place-items: center;
 }
+.radar-hud {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+.radar-arc {
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  border-top-color: rgba(245, 158, 11, 0.45);
+  border-bottom-color: rgba(94, 234, 212, 0.35);
+  animation: spin 16s linear infinite;
+  pointer-events: none;
+  z-index: 0;
+}
 .radar-sweep {
   position: absolute;
   inset: -10%;
-  background: conic-gradient(from 0deg, rgba(94, 234, 212, 0.28) 0deg, rgba(94, 234, 212, 0.0) 68deg, transparent 360deg);
-  animation: sweep 5.6s linear infinite;
+  z-index: 1;
+  background: conic-gradient(from 0deg, rgba(94, 234, 212, 0.30) 0deg, rgba(94, 234, 212, 0.0) 68deg, transparent 360deg);
+  animation: sweep 5.2s linear infinite;
 }
 @keyframes sweep { to { transform: rotate(360deg); } }
+
+/* Expanding sonar rings radiating from the central shield */
+.sonar {
+  position: absolute;
+  width: 28%;
+  height: 28%;
+  border-radius: 50%;
+  border: 1.5px solid rgba(94, 234, 212, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+  animation: sonar 4.2s ease-out infinite;
+}
+.sonar.s2 { animation-delay: -2.1s; border-color: rgba(245, 158, 11, 0.35); }
+@keyframes sonar {
+  0% { transform: scale(0.8); opacity: 0.75; }
+  100% { transform: scale(3.4); opacity: 0; }
+}
 
 .ring {
   position: absolute;
   border-radius: 50%;
   border: 1px dashed rgba(94, 234, 212, 0.24);
   pointer-events: none;
+  z-index: 1;
 }
 .r1 { width: 42%; height: 42%; animation: spin 18s linear infinite; }
-.r2 { width: 66%; height: 66%; border-color: rgba(245, 158, 11, 0.24); animation: spin 28s linear infinite reverse; }
+.r2 { width: 66%; height: 66%; border-color: rgba(245, 158, 11, 0.26); animation: spin 28s linear infinite reverse; }
 .r3 { width: 88%; height: 88%; animation: spin 42s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+/* Orbiting satellite dots on rings */
+.sat {
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  margin-left: -3.5px;
+  border-radius: 50%;
+  background: var(--mint);
+  box-shadow: 0 0 12px rgba(94, 234, 212, 0.9);
+}
+.r2 .sat { background: var(--amber); box-shadow: 0 0 12px rgba(245, 158, 11, 0.9); }
+
+/* Live pulsing threat blips detected & neutralized */
+.blip {
+  position: absolute;
+  z-index: 2;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #fb7185;
+  box-shadow: 0 0 14px rgba(251, 113, 133, 0.9);
+  animation: blipPing 4.8s ease-in-out infinite;
+}
+.blip::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  color: #fb7185;
+  animation: blipRing 2.4s ease-out infinite;
+}
+.b1 { top: 24%; left: 30%; animation-delay: 0s; }
+.b2 { top: 32%; right: 22%; background: var(--amber); box-shadow: 0 0 14px rgba(245, 158, 11, 0.9); animation-delay: -1.6s; }
+.b2::after { color: var(--amber); }
+.b3 { bottom: 26%; left: 26%; background: #34d399; box-shadow: 0 0 14px rgba(52, 211, 153, 0.9); animation-delay: -3.1s; }
+.b3::after { color: #34d399; }
+@keyframes blipPing {
+  0%, 100% { opacity: 0.25; transform: scale(0.85); }
+  20%, 55% { opacity: 1; transform: scale(1.15); }
+  75% { opacity: 0.45; transform: scale(0.95); }
+}
+@keyframes blipRing {
+  0% { transform: scale(0.6); opacity: 0.9; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
 
 .shield-core {
   position: relative;
   z-index: 3;
-  width: 122px;
-  height: 122px;
+  width: 118px;
+  height: 118px;
   border-radius: 28px;
-  background: rgba(6, 26, 25, 0.85);
-  border: 1px solid rgba(94, 234, 212, 0.45);
+  background: rgba(6, 26, 25, 0.88);
+  border: 1px solid rgba(94, 234, 212, 0.48);
   display: grid;
   place-items: center;
-  box-shadow: 0 0 50px rgba(99, 102, 241, 0.35), 0 0 24px rgba(94, 234, 212, 0.22);
+  box-shadow: 0 0 54px rgba(99, 102, 241, 0.38), 0 0 26px rgba(94, 234, 212, 0.26);
   animation: float 4.6s ease-in-out infinite;
 }
-.shield-core img { width: 82px; height: 82px; border-radius: 18px; }
+.shield-core img { width: 78px; height: 78px; border-radius: 18px; }
 @keyframes float {
   0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-10px); }
+  50% { transform: translateY(-9px); }
 }
+
+/* Live cycling protection status pill */
+.radar-status {
+  position: absolute;
+  bottom: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 15px;
+  border-radius: 999px;
+  background: rgba(5, 24, 23, 0.95);
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+  font-size: 11.8px;
+  font-weight: 600;
+  color: var(--mint);
+}
+.radar-status span.txt { transition: opacity 0.28s ease; }
+.radar-status span.txt.fade { opacity: 0; }
 
 .orb-chip {
   position: absolute;
   z-index: 5;
-  padding: 8px 13px;
-  border-radius: 12px;
-  background: rgba(7, 32, 30, 0.90);
+  padding: 10px 14px;
+  border-radius: 13px;
+  background: rgba(6, 27, 25, 0.92);
   border: 1px solid var(--line-strong);
   backdrop-filter: blur(10px);
-  font-size: 12px;
+  font-size: 12.4px;
   font-weight: 700;
   color: var(--text);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.38);
-  animation: chipFloat 5.2s ease-in-out infinite;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.42);
+  animation: chipFloat 5.4s ease-in-out infinite;
+  transition: border-color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease;
+  max-width: 196px;
 }
-.orb-chip small { display: block; font-size: 10px; font-weight: 500; color: var(--mint); }
-.c-tl { top: 8%; left: -4%; animation-delay: 0s; }
-.c-tr { top: 18%; right: -6%; animation-delay: -1.6s; }
-.c-bl { bottom: 16%; left: -6%; animation-delay: -2.8s; }
-.c-br { bottom: 6%; right: -2%; animation-delay: -0.9s; }
+.orb-chip:hover {
+  border-color: var(--amber);
+  box-shadow: 0 14px 36px rgba(245, 158, 11, 0.22);
+}
+.orb-chip .chip-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.orb-chip .chip-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: 0 0 7px;
+  background: var(--mint);
+}
+.orb-chip .chip-dot.rose { background: #fb7185; box-shadow: 0 0 8px rgba(251, 113, 133, 0.8); }
+.orb-chip .chip-dot.amber { background: var(--amber); box-shadow: 0 0 8px rgba(245, 158, 11, 0.8); }
+.orb-chip .chip-dot.green { background: #34d399; box-shadow: 0 0 8px rgba(52, 211, 153, 0.8); }
+.orb-chip small {
+  display: block;
+  font-size: 10.6px;
+  font-weight: 500;
+  color: var(--muted);
+  margin-top: 3px;
+  line-height: 1.3;
+}
+.c-tl { top: 5%; left: -8%; animation-delay: 0s; }
+.c-tr { top: 15%; right: -10%; animation-delay: -1.6s; }
+.c-bl { bottom: 18%; left: -10%; animation-delay: -2.8s; }
+.c-br { bottom: 8%; right: -8%; animation-delay: -0.9s; }
 @keyframes chipFloat {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-7px); }
+}
+@media (max-width: 1100px) {
+  .c-tl { left: 0; }
+  .c-tr { right: 0; }
+  .c-bl { left: 0; }
+  .c-br { right: 0; }
 }
 
 /* ===== Stats Strip ===== */
