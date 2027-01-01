@@ -105,8 +105,8 @@
 
     <!-- STATS -->
     <div class="stats reveal">
-      <div class="stat"><div class="num" data-count="107">0</div><div class="lbl">Automated Tests Passing</div></div>
-      <div class="stat"><div class="num" data-count="26" data-suffix="/29">0</div><div class="lbl">Features Code-Complete</div></div>
+      <div class="stat"><div class="num" data-count="109">0</div><div class="lbl">Automated Tests Passing</div></div>
+      <div class="stat"><div class="num" data-count="29" data-suffix="/29">0</div><div class="lbl">Features Code-Complete</div></div>
       <div class="stat"><div class="num" data-count="59">0</div><div class="lbl">SHA-256 Verified Files</div></div>
       <div class="stat"><div class="num" data-count="0">0</div><div class="lbl">Ruff &amp; Bandit Issues</div></div>
     </div>
@@ -189,7 +189,7 @@ py -3.12 -m venv .venv; .\.venv\Scripts\pip install -r requirements.txt; .\.venv
           </div>
           <div class="cmd-block">
             <div class="cmd-head">
-              <span>Optional &mdash; Verify All 107 Automated Tests</span>
+              <span>Optional &mdash; Verify All 109 Automated Tests</span>
               <button class="copy-btn js-copy" data-target="cmdTest" type="button">Copy</button>
             </div>
             <pre id="cmdTest">.\.venv\Scripts\python -m pytest -q</pre>
@@ -326,7 +326,7 @@ py -3.12 -m venv .venv; .\.venv\Scripts\pip install -r requirements.txt; .\.venv
         <article class="feat tilt"><div class="feat-tag">Mobile Analysis</div><h3>Dual-Score APK Engine</h3><p>Separates malicious intent from common coding mistakes inside a spawned worker with actual decompressed ZIP caps.</p></article>
         <article class="feat tilt"><div class="feat-tag">AI &amp; Fallback</div><h3>Ollama + Multi-API Fallback</h3><p>Runs locally on Ollama by default, with automatic fallback to OpenAI, Gemini, Anthropic, or OpenAI-compatible APIs (DPAPI-encrypted keys).</p></article>
         <article class="feat tilt"><div class="feat-tag">Containment</div><h3>Reversible, Approval-Gated</h3><p>Firewall blocks with TTL reaper, NTFS quarantine ACLs, process stop, and local account disable &mdash; all guarded by a dynamic safe list.</p></article>
-        <article class="feat tilt"><div class="feat-tag">Integrity</div><h3>Ed25519 Signed Updates</h3><p>SHA-256 build manifest verified across all 59 package files plus Ed25519-signed release manifests and atomic rollback swaps.</p></article>
+        <article class="feat tilt"><div class="feat-tag">Integrity &amp; Fleet</div><h3>Ed25519 Updates &amp; Fleet View</h3><p>Signed release manifests with atomic rollback swaps plus optional <code>rakshak_fleet/</code> multi-PC summary console.</p></article>
       </div>
     </section>
 
