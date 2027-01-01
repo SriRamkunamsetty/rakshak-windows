@@ -105,4 +105,25 @@
       copyBtn.textContent = "Select & Copy";
     }
   });
+
+  // One-click copy buttons for PowerShell command blocks
+  document.querySelectorAll(".js-copy").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const target = document.getElementById(btn.dataset.target);
+      if (!target) return;
+      try {
+        await navigator.clipboard.writeText(target.textContent.trim());
+        btn.textContent = "Copied!";
+        setTimeout(() => { btn.textContent = "Copy"; }, 1800);
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(target);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        btn.textContent = "Selected";
+        setTimeout(() => { btn.textContent = "Copy"; }, 1800);
+      }
+    });
+  });
 })();

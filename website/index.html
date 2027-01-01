@@ -81,28 +81,72 @@
       <div class="stat"><div class="num" data-count="0">0</div><div class="lbl">Ruff &amp; Bandit Issues</div></div>
     </div>
 
-    <!-- ZERO-SETUP INSTALL -->
+    <!-- ZERO-SETUP INSTALL (2 CLEAR OPTIONS) -->
     <section id="install" class="reveal">
       <div class="sec-head">
-        <div class="sec-k">Zero Manual Setup</div>
-        <h2>Runs like a normal Windows application</h2>
-        <p>Everything is bundled inside one Inno Setup package: Python runtime, WebView2 bridge, YARA 4.5.4, Sigma rules, ATT&amp;CK database, and UI.</p>
+        <div class="sec-k">Easy Download &amp; Install Guide</div>
+        <h2>Choose the option that matches your Windows PC</h2>
+        <p>Every installation starts with a fresh, empty local database &mdash; monitoring only your own PC in real time.</p>
       </div>
       <div class="steps">
         <article class="step tilt">
           <div class="step-num">1</div>
           <h3>Click Download</h3>
-          <p>Downloads <code>RAKSHAK-Setup-0.3.0.exe</code> (~32 MB) directly to your Downloads folder with zero sign-up or license keys.</p>
+          <p>Downloads <code>RAKSHAK-Setup-0.3.0.exe</code> (~32 MB) directly from GitHub Releases &mdash; no sign-up or license keys.</p>
         </article>
         <article class="step tilt">
           <div class="step-num">2</div>
           <h3>Run the Installer</h3>
-          <p>Double-click and click Next &rarr; Install. Sets up the app folder, Start Menu shortcut, and protected <code>%ProgramData%\RAKSHAK</code> data directory.</p>
+          <p>Double-click and click Next &rarr; Install. Sets up Start Menu shortcut and protected <code>%ProgramData%\RAKSHAK</code> data folder.</p>
         </article>
         <article class="step tilt">
           <div class="step-num">3</div>
           <h3>Launch Immediately</h3>
-          <p>RAKSHAK opens automatically at the end of setup with live monitoring, static APK scanning, MITRE ATT&amp;CK map, and local audit trail ready.</p>
+          <p>RAKSHAK opens automatically after install with live monitoring, static APK scanning, MITRE ATT&amp;CK map, and audit trail ready.</p>
+        </article>
+      </div>
+
+      <div class="opt-grid">
+        <article class="opt-card">
+          <span class="opt-badge">Option 1 &bull; Standard Installer</span>
+          <h3>Windows 10 or Windows 11 (Smart App Control Off / Evaluation)</h3>
+          <p>Best experience: one complete installer with Python 3.12, YARA 4.5.4, WebView2 UI, and rules bundled inside.</p>
+          <ol>
+            <li>Click <strong>Download RAKSHAK-Setup-0.3.0.exe</strong> below (or in the header).</li>
+            <li>Double-click the downloaded file and complete <strong>Next &rarr; Install</strong>.</li>
+            <li>If Windows SmartScreen appears, click <strong>More info &rarr; Run anyway</strong>.</li>
+            <li>Leave <strong>Launch RAKSHAK</strong> checked &mdash; it opens right away with no Python or terminal setup.</li>
+          </ol>
+          <div style="margin-top:auto; padding-top:6px;">
+            <a class="btn btn-primary btn-sm js-download" href="https://github.com/SriRamkunamsetty/rakshak-windows/releases/download/v0.3.0/RAKSHAK-Setup-0.3.0.exe" download="RAKSHAK-Setup-0.3.0.exe">
+              Download RAKSHAK-Setup-0.3.0.exe
+            </a>
+          </div>
+        </article>
+
+        <article class="opt-card alt">
+          <span class="opt-badge">Option 2 &bull; Smart App Control ON (code 4551)</span>
+          <h3>Free Instant Fallback Using Official Python 3.12</h3>
+          <p>If Windows 11 Smart App Control is <strong>On</strong> and shows <code>code 4551</code>, it blocks unsigned <code>.exe</code> files (only a CA-issued code-signing cert removes that block on other PCs). Run RAKSHAK directly with Microsoft-signed Python 3.12, which Smart App Control already trusts:</p>
+          <div class="cmd-block">
+            <div class="cmd-head">
+              <span>PowerShell &mdash; Clone &amp; Run Live</span>
+              <button class="copy-btn js-copy" data-target="cmdRun" type="button">Copy</button>
+            </div>
+            <pre id="cmdRun">git clone https://github.com/SriRamkunamsetty/rakshak-windows.git
+cd rakshak-windows
+py -3.12 -m venv .venv; .\.venv\Scripts\pip install -r requirements.txt; .\.venv\Scripts\python -m rakshak</pre>
+          </div>
+          <div class="cmd-block">
+            <div class="cmd-head">
+              <span>Optional &mdash; Verify All 107 Automated Tests</span>
+              <button class="copy-btn js-copy" data-target="cmdTest" type="button">Copy</button>
+            </div>
+            <pre id="cmdTest">.\.venv\Scripts\python -m pytest -q</pre>
+          </div>
+          <div class="opt-note">
+            <strong>Good to know:</strong> You never need to disable Smart App Control on your PC. Option 2 runs the exact same live application safely under signed Python 3.12.
+          </div>
         </article>
       </div>
     </section>
@@ -216,16 +260,26 @@
 
   <!-- DOWNLOAD GUIDE MODAL -->
   <div class="modal-bg" id="dlModal" role="dialog" aria-modal="true" aria-labelledby="dlTitle">
-    <div class="modal">
+    <div class="modal" style="max-width:600px;">
       <h3 id="dlTitle">Downloading RAKSHAK-Setup-0.3.0.exe</h3>
-      <p>Your browser has started downloading the complete Windows installer. Follow these three quick steps:</p>
+      <p><strong>Option 1 (Windows 10 / Smart App Control Off or Evaluation):</strong></p>
       <ol>
         <li>Open <strong>RAKSHAK-Setup-0.3.0.exe</strong> from your Downloads folder.</li>
-        <li>Click <strong>Next &rarr; Install</strong> (no Python, pip, or terminal commands needed).</li>
-        <li>Leave <strong>Launch RAKSHAK</strong> checked &mdash; the app opens immediately.</li>
+        <li>Click <strong>Next &rarr; Install</strong> (if SmartScreen appears: <em>More info &rarr; Run anyway</em>).</li>
+        <li>Leave <strong>Launch RAKSHAK</strong> checked &mdash; starts immediately with an empty local DB.</li>
       </ol>
       <div class="modal-note">
-        <strong>Note:</strong> Because this release build is not signed with a paid CA certificate, Windows SmartScreen may show a prompt &mdash; click <em>More info &rarr; Run anyway</em>. The release manifest is verified with Ed25519 + SHA-256 signatures.
+        <strong>Option 2 &mdash; If Windows 11 shows Smart App Control (code 4551):</strong><br>
+        Unsigned <code>.exe</code> files are blocked when Smart App Control is <strong>On</strong>. Run safely under official Microsoft-signed Python 3.12 instead:
+      </div>
+      <div class="cmd-block" style="margin-bottom:16px;">
+        <div class="cmd-head">
+          <span>PowerShell Fallback</span>
+          <button class="copy-btn js-copy" data-target="cmdModal" type="button">Copy</button>
+        </div>
+        <pre id="cmdModal">git clone https://github.com/SriRamkunamsetty/rakshak-windows.git
+cd rakshak-windows
+py -3.12 -m venv .venv; .\.venv\Scripts\pip install -r requirements.txt; .\.venv\Scripts\python -m rakshak</pre>
       </div>
       <div style="display:flex; justify-content:flex-end; gap:10px;">
         <button class="btn btn-primary btn-sm" id="closeModal" type="button">Got it</button>
