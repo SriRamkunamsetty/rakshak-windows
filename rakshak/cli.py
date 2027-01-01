@@ -38,7 +38,7 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(integrity.build_manifest(args.root), indent=2))
         return 0
     if args.command == "verify-manifest":
-        expected = json.loads(args.manifest.read_text(encoding="utf-8"))
+        expected = json.loads(args.manifest.read_text(encoding="utf-8-sig"))
         result = integrity.verify_manifest(args.root, expected)
         print(json.dumps(result, indent=2))
         return 0 if result["ok"] else 2

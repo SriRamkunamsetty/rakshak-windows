@@ -357,3 +357,90 @@ def test_service_listeners_and_download_dirs(tmp_path):
     assert seen_downloads == [str(tmp_path / "a.exe")]
     assert seen_ueba == ["file_new"]
     assert isinstance(service._service_download_dirs(), list)
+
+
+def test_assistant_openai_compatible_and_ollama_fallback(monkeypatch):
+    calls = []
+
+    def fake(url, payload=None, headers=None, **kw):
+        calls.append(url)
+        if "11434" in url:
+            raise assistant.NetworkError("Ollama offline")
+        return json.dumps({"choices": [{"message": {"content": "Fallback API answer"}}]}).encode()
+
+    monkeypatch.setattr(assistant, "fetch", fake)
+    res = assistant.ask_with_fallback(
+        "ollama", "", "llama3.2", "why?", "{}",
+        fallback_provider="openai", fallback_key="sk-test", fallback_model="gpt-4o-mini",
+    )
+    assert res["fallback_used"] is True
+    assert res["used_provider"] == "openai"
+    assert res["answer"] == "Fallback API answer"
+    assert any("api.openai.com" in u for u in calls)
+
+    with pytest.raises(assistant.NetworkError, match="http"):
+        assistant.ask("openai_compatible", "k", "m", "q", "{}", base_url="http://example.com/v1")
+
+
+def test_ai_settings_preserves_fallback_key_and_test_endpoint(client, monkeypatch):
+    r = client.post("/api/settings/ai", headers=AUTH, json={
+        "provider": "ollama",
+        "fallback_provider": "openai",
+        "fallback_model": "gpt-4o-mini",
+        "fallback_key": "sk-secret-123",
+    })
+    assert r.status_code == 200
+    saved = client.get("/api/settings/ai", headers=AUTH).json()
+    assert saved["provider"] == "ollama"
+    assert saved["fallback_provider"] == "openai"
+    assert saved["has_fallback_key"] is True
+    assert "sk-secret-123" not in json.dumps(saved)
+
+    # Re-save with blank fallback_key -> must preserve existing key
+    client.post("/api/settings/ai", headers=AUTH, json={
+        "provider": "ollama",
+        "fallback_provider": "openai",
+        "fallback_model": "gpt-4.1-mini",
+        "fallback_key": "",
+    })
+    assert client.get("/api/settings/ai", headers=AUTH).json()["has_fallback_key"] is True
+
+    monkeypatch.setattr(assistant, "test_connection",
+                        lambda *a, **kw: {"ok": True, "provider": "openai", "detail": "Connected (OK)"})
+    t = client.post("/api/settings/ai/test", headers=AUTH, json={"target": "fallback"})
+    assert t.status_code == 200 and t.json()["ok"] is True
+
+
+def test_updater_ed25519_verify_and_atomic_swap(tmp_path):
+    import base64
+    from pathlib import Path
+
+    from rakshak import updater
+
+    assert updater.is_newer("0.4.0", "0.3.0") is True
+    assert updater.is_newer("0.3.0", "0.3.0") is False
+    assert updater.is_newer("0.2.9", "0.3.0") is False
+
+    target = tmp_path / "app.bin"
+    target.write_bytes(b"old-version")
+    staged = tmp_path / "app.new"
+    staged.write_bytes(b"new-version")
+    good_sha = integrity.sha256_file(staged)
+
+    with pytest.raises(ValueError, match="SHA-256 mismatch"):
+        updater.apply_verified_swap(target, staged, "0" * 64)
+    assert target.read_bytes() == b"old-version"
+
+    res = updater.apply_verified_swap(target, staged, good_sha)
+    assert res["ok"] is True
+    assert target.read_bytes() == b"new-version"
+    assert Path(res["backup"]).read_bytes() == b"old-version"
+
+    priv = Ed25519PrivateKey.generate()
+    pub_b64 = base64.b64encode(priv.public_key().public_bytes_raw()).decode()
+    m_bytes = json.dumps({"version": "0.4.0", "sha256": good_sha, "artifact": "app.bin"}).encode()
+    m_file = tmp_path / "update-manifest.json"
+    s_file = tmp_path / "update-manifest.sig"
+    m_file.write_bytes(m_bytes)
+    s_file.write_text(base64.b64encode(priv.sign(m_bytes)).decode(), encoding="ascii")
+    assert updater.verify_local_package(target, m_file, s_file, pub_b64)["ok"] is True

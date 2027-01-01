@@ -326,7 +326,10 @@ const EXTRA_VIEWS = {
   },
 
   async assistant() {
-    const [alerts, jobs, settings] = await Promise.all([api("/api/alerts"), api("/api/jobs"), api("/api/settings/ai")]);
+    const [alerts, jobs, settings, ollama] = await Promise.all([
+      api("/api/alerts"), api("/api/jobs"), api("/api/settings/ai"),
+      api("/api/settings/ai/ollama").catch(() => ({ available: false, models: [] })),
+    ]);
     const options = [...jobs.filter((j) => j.status === "done").map((j) => [`report:${j.id}`, `APK: ${j.name}`]),
       ...alerts.slice(0, 50).map((a) => [`alert:${a.id}`, `Alert: ${a.title} (${a.entity})`])];
     if (!options.length) return [card("Assistant", el("p", { className: "muted", textContent: "Scan an APK or wait for an alert first." }))];
@@ -335,6 +338,17 @@ const EXTRA_VIEWS = {
     const chosen = () => { const [kind, id] = subject.value.split(":"); return { kind, id, question: question.value }; };
     const output = el("div", { className: "answer", role: "status" }, state.answer || "");
     const sent = el("pre", { className: "mono" });
+    const active = settings.provider || "ollama";
+    let helper = "Add your own API key (OpenAI, Gemini, Anthropic, OpenAI-compatible) or choose Ollama under Settings.";
+    if (active === "ollama" && ollama.available) {
+      helper = "Runs locally via Ollama (no data leaves this PC).";
+    } else if (active === "ollama" && settings.fallback_provider) {
+      helper = `Ollama not running — Ask AI will fall back to ${settings.fallback_provider}.`;
+    } else if (active === "ollama") {
+      helper = "Ollama not detected on 127.0.0.1:11434. Configure a fallback API provider under Settings, or click Explain offline.";
+    } else if (settings.has_key || active === "openai_compatible") {
+      helper = `Sends the finding below to ${active}. Inspect it first.`;
+    }
     subject.onchange = () => {
       state.subject = subject.value;
       state.answer = null;
@@ -346,14 +360,13 @@ const EXTRA_VIEWS = {
         const reply = await post("/api/explain", chosen());
         state.answer = reply.text; output.textContent = reply.text; sent.textContent = reply.context;
       }, true),
-      field("Ask AI provider (local Ollama or BYO cloud key)", question, settings.provider === "ollama"
-        ? "Runs locally via Ollama (no data leaves this PC)."
-        : (settings.has_key ? `Sends the finding below to ${settings.provider}. Check it first.` : "Add your own API key or choose Ollama under Settings.")),
+      field("Ask AI provider (Ollama or BYO API fallback)", question, helper),
       action("Show what would be sent", async () => { sent.textContent = (await post("/api/explain", chosen())).context; }),
       action("Ask AI", async () => {
         output.textContent = "Waiting for the provider…";
         const reply = await post("/api/assistant", chosen()).catch((e) => { output.textContent = ""; throw e; });
-        state.answer = reply.answer; output.textContent = reply.answer;
+        const note = reply.fallback_used ? `\n\n(Answered via fallback API: ${reply.used_provider})` : "";
+        state.answer = reply.answer + note; output.textContent = state.answer;
       }), output, el("details", {}, el("summary", { textContent: "Data for this finding" }), sent))];
   },
 
@@ -364,10 +377,28 @@ const EXTRA_VIEWS = {
     const name = el("input", { autocomplete: "off" });
     const password = el("input", { type: "password", autocomplete: "new-password" });
     const role = select([["admin", "Administrator"], ["approver", "Approver"], ["analyst", "Analyst"], ["viewer", "Viewer"]], users.length ? "viewer" : "admin");
-    const provider = select([["ollama", "Ollama (local, offline)"], ["anthropic", "Anthropic (Claude)"], ["gemini", "Google (Gemini)"]], ai.provider || "ollama");
-    const model = el("input", { value: ai.model, placeholder: "Leave empty for the default" });
-    const key = el("input", { type: "password", autocomplete: "off", placeholder: ai.has_key ? "Saved. Leave blank to keep." : "Not needed for Ollama" });
+    const provider = select([
+      ["ollama", "Ollama (local, offline)"],
+      ["openai", "OpenAI (ChatGPT API)"],
+      ["gemini", "Google (Gemini API)"],
+      ["anthropic", "Anthropic (Claude API)"],
+      ["openai_compatible", "OpenAI-compatible (OpenRouter / Groq / custom)"],
+    ], ai.provider || "ollama");
+    const model = el("input", { value: ai.model || "", placeholder: "Leave empty for the default" });
+    const baseUrl = el("input", { value: ai.base_url || "", placeholder: "https://api.openai.com/v1 (for OpenAI-compatible)" });
+    const key = el("input", { type: "password", autocomplete: "off", placeholder: ai.has_key ? "Saved. Leave blank to keep." : "API key (not needed for Ollama)" });
     const clearKey = el("input", { type: "checkbox" });
+    const fbProvider = select([
+      ["", "None (offline only if Ollama is absent)"],
+      ["openai", "OpenAI"],
+      ["gemini", "Google Gemini"],
+      ["anthropic", "Anthropic Claude"],
+      ["openai_compatible", "OpenAI-compatible API"],
+    ], ai.fallback_provider || "");
+    const fbModel = el("input", { value: ai.fallback_model || "", placeholder: "Optional fallback model" });
+    const fbBaseUrl = el("input", { value: ai.fallback_base_url || "", placeholder: "Optional HTTPS base URL" });
+    const fbKey = el("input", { type: "password", autocomplete: "off", placeholder: ai.has_fallback_key ? "Saved. Leave blank to keep." : "Fallback API key" });
+    const clearFbKey = el("input", { type: "checkbox" });
     return [
       card("Accounts", el("p", { className: "muted", textContent: "With no accounts (unless --require-auth is set), the signed-in Windows user is the administrator. Creating one turns on sign-in." }),
         list(users.map((u) => el("li", { className: "item row" }, el("span", { textContent: `${u.name} · ${u.role}` }),
@@ -383,14 +414,37 @@ const EXTRA_VIEWS = {
           toast("Account saved");
           if (first) location.reload(); else await render();
         }, true)),
-      card("AI provider (optional)", field("Provider", provider), field("Model", model),
-        field("API key", key, "Encrypted with Windows data protection. Blank keeps the saved key."),
-        el("label", { className: "small" }, clearKey, " Clear saved API key"),
+      card("AI provider & API fallback (optional)",
+        field("Primary provider", provider),
+        field("Model", model),
+        field("Custom Base URL (OpenAI-compatible)", baseUrl),
+        field("API key", key, "Encrypted with Windows DPAPI. Blank keeps the saved key."),
+        el("label", { className: "small" }, clearKey, " Clear saved primary API key"),
+        el("h3", { textContent: "Fallback API (used automatically if Ollama is not running)" }),
+        field("Fallback provider", fbProvider),
+        field("Fallback model", fbModel),
+        field("Fallback Base URL", fbBaseUrl),
+        field("Fallback API key", fbKey, "Encrypted with Windows DPAPI. Blank keeps the saved key."),
+        el("label", { className: "small" }, clearFbKey, " Clear saved fallback API key"),
         el("div", { className: "row" },
           action("Save AI settings", async () => {
-            await post("/api/settings/ai", { provider: provider.value, model: model.value, key: key.value, clear_key: clearKey.checked });
+            await post("/api/settings/ai", {
+              provider: provider.value, model: model.value, base_url: baseUrl.value,
+              key: key.value, clear_key: clearKey.checked,
+              fallback_provider: fbProvider.value, fallback_model: fbModel.value,
+              fallback_base_url: fbBaseUrl.value, fallback_key: fbKey.value,
+              clear_fallback_key: clearFbKey.checked,
+            });
             toast("AI settings saved"); await render();
           }, true),
+          action("Test primary", async () => {
+            const info = await post("/api/settings/ai/test", { target: "primary" });
+            toast(info.detail || "Connected");
+          }),
+          action("Test fallback", async () => {
+            const info = await post("/api/settings/ai/test", { target: "fallback" });
+            toast(info.detail || "Connected");
+          }),
           action("Check local Ollama", async () => {
             const info = await api("/api/settings/ai/ollama");
             toast(info.available ? `Ollama models: ${info.models.join(", ") || "(none pulled)"}` : "Ollama not running on 127.0.0.1:11434");

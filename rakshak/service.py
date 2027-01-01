@@ -18,6 +18,7 @@ import socket
 import sys
 import threading
 import time
+import traceback
 from pathlib import Path
 from typing import Any
 
@@ -202,19 +203,106 @@ if sys.platform == "win32":
             self._stop_event.set()
 
         def SvcDoRun(self) -> None:
+            self.ReportServiceStatus(win32service.SERVICE_RUNNING)
             servicemanager.LogMsg(
                 servicemanager.EVENTLOG_INFORMATION_TYPE,
                 servicemanager.PYS_SERVICE_STARTED,
                 (self._svc_name_, ""),
             )
-            run_service_loop(self._stop_event)
+            try:
+                run_service_loop(self._stop_event)
+            except Exception:
+                crash = service_data_dir() / "service-crash.log"
+                crash.parent.mkdir(parents=True, exist_ok=True)
+                crash.write_text(traceback.format_exc(), encoding="utf-8")
+                servicemanager.LogErrorMsg(traceback.format_exc())
+                raise
+
+
+def _set_service_pythonpath(repo_root: str) -> None:
+    """Ensure LocalSystem passes PYTHONPATH to the service python.exe process."""
+    import winreg
+
+    key_path = rf"SYSTEM\CurrentControlSet\Services\{SERVICE_NAME}"
+    with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, key_path, 0, winreg.KEY_SET_VALUE) as key:
+        winreg.SetValueEx(key, "Environment", 0, winreg.REG_MULTI_SZ, [f"PYTHONPATH={repo_root}"])
+
+
+def _install_service(repo_root: str) -> None:
+    """Register RAKSHAKService directly against sys.executable (avoids venv pythonservice.exe issues)."""
+    if getattr(sys, "frozen", False):
+        binary_path = f'"{sys.executable}" --svc-run'
+    else:
+        binary_path = f'"{sys.executable}" -m rakshak.service --svc-run'
+    scm = win32service.OpenSCManager(None, None, win32service.SC_MANAGER_CREATE_SERVICE)
+    try:
+        try:
+            existing = win32service.OpenService(scm, SERVICE_NAME, win32service.DELETE)
+            try:
+                win32service.DeleteService(existing)
+            finally:
+                win32service.CloseServiceHandle(existing)
+        except Exception as error:
+            logging.debug("No existing %s to replace: %s", SERVICE_NAME, error)
+        svc = win32service.CreateService(
+            scm,
+            SERVICE_NAME,
+            SERVICE_DISPLAY,
+            win32service.SERVICE_ALL_ACCESS,
+            win32service.SERVICE_WIN32_OWN_PROCESS,
+            win32service.SERVICE_DEMAND_START,
+            win32service.SERVICE_ERROR_NORMAL,
+            binary_path,
+            None, 0, None, None, None,
+        )
+        try:
+            win32service.ChangeServiceConfig2(svc, win32service.SERVICE_CONFIG_DESCRIPTION, SERVICE_DESC)
+        finally:
+            win32service.CloseServiceHandle(svc)
+    finally:
+        win32service.CloseServiceHandle(scm)
+    _set_service_pythonpath(repo_root)
+    print(f"Installed service {SERVICE_NAME} -> {binary_path}")
 
 
 def main() -> None:
     if sys.platform != "win32":
         print("Windows Service mode is only available on Windows.", file=sys.stderr)
         sys.exit(1)
-    win32serviceutil.HandleCommandLine(RakshakWindowsService)
+    repo_root = str(Path(__file__).resolve().parents[1])
+    if repo_root not in sys.path:
+        sys.path.insert(0, repo_root)
+    cmd = sys.argv[1].lower() if len(sys.argv) >= 2 else ""
+    if cmd == "--svc-run":
+        try:
+            servicemanager.Initialize()
+            servicemanager.PrepareToHostSingle(RakshakWindowsService)
+            servicemanager.StartServiceCtrlDispatcher()
+        except Exception:
+            crash = service_data_dir() / "service-crash.log"
+            crash.parent.mkdir(parents=True, exist_ok=True)
+            crash.write_text(traceback.format_exc(), encoding="utf-8")
+            raise
+        return
+    if cmd == "install":
+        _install_service(repo_root)
+        return
+    if cmd == "start":
+        win32serviceutil.StartService(SERVICE_NAME)
+        print(f"Started service {SERVICE_NAME}")
+        return
+    if cmd == "stop":
+        win32serviceutil.StopService(SERVICE_NAME)
+        print(f"Stopped service {SERVICE_NAME}")
+        return
+    if cmd == "remove":
+        win32serviceutil.RemoveService(SERVICE_NAME)
+        print(f"Removed service {SERVICE_NAME}")
+        return
+    win32serviceutil.HandleCommandLine(
+        RakshakWindowsService,
+        serviceClassString="rakshak.service.RakshakWindowsService",
+    )
 
 
 if __name__ == "__main__":

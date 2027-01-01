@@ -106,10 +106,20 @@ class Subject(BaseModel):
 
 
 class AiSettings(BaseModel):
-    provider: Literal["anthropic", "gemini", "ollama"]
-    model: str = Field(default="", max_length=80, pattern=r"^[A-Za-z0-9._:-]*$")
+    provider: Literal["anthropic", "gemini", "openai", "openai_compatible", "ollama"]
+    model: str = Field(default="", max_length=120, pattern=r"^[A-Za-z0-9._:/-]*$")
+    base_url: str = Field(default="", max_length=300)
     key: str = Field(default="", max_length=300)
     clear_key: bool = False
+    fallback_provider: Literal["", "anthropic", "gemini", "openai", "openai_compatible"] = ""
+    fallback_model: str = Field(default="", max_length=120, pattern=r"^[A-Za-z0-9._:/-]*$")
+    fallback_base_url: str = Field(default="", max_length=300)
+    fallback_key: str = Field(default="", max_length=300)
+    clear_fallback_key: bool = False
+
+
+class AiTestRequest(BaseModel):
+    target: Literal["primary", "fallback"] = "primary"
 
 
 class CertIn(BaseModel):
@@ -435,9 +445,9 @@ def _subject(s: Services, body: Subject) -> dict[str, Any]:
     return found
 
 
-def _online(operation: Any, *args: Any) -> Any:
+def _online(operation: Any, *args: Any, **kwargs: Any) -> Any:
     try:
-        return operation(*args)
+        return operation(*args, **kwargs)
     except NetworkError as error:
         raise HTTPException(502, str(error)) from error
     except ValueError as error:
@@ -533,8 +543,16 @@ def _investigation(app: FastAPI, s: Services) -> None:
     @app.get("/api/settings/ai")
     def ai_settings() -> dict[str, Any]:
         saved = _ai_settings(s)
-        return {"provider": saved.get("provider", ""), "model": saved.get("model", ""),
-                "has_key": bool(saved.get("key"))}
+        return {
+            "provider": saved.get("provider", ""),
+            "model": saved.get("model", ""),
+            "base_url": saved.get("base_url", ""),
+            "has_key": bool(saved.get("key")),
+            "fallback_provider": saved.get("fallback_provider", ""),
+            "fallback_model": saved.get("fallback_model", ""),
+            "fallback_base_url": saved.get("fallback_base_url", ""),
+            "has_fallback_key": bool(saved.get("fallback_key")),
+        }
 
     @app.get("/api/settings/ai/ollama")
     def ollama_models() -> dict[str, Any]:
@@ -553,23 +571,66 @@ def _investigation(app: FastAPI, s: Services) -> None:
         else:
             # Preserve the previously saved key when only provider/model changes.
             key = existing.get("key", "")
-        store.put("setting", {"id": "ai", "created": time.time(), "provider": body.provider,
-                              "model": body.model, "key": key})
-        s.audit.record(user.name, "ai_settings", {"provider": body.provider, "has_key": bool(key)})
+        if body.clear_fallback_key:
+            fb_key = ""
+        elif body.fallback_key:
+            fb_key = _protect(body.fallback_key)
+        else:
+            fb_key = existing.get("fallback_key", "")
+        store.put("setting", {
+            "id": "ai", "created": time.time(),
+            "provider": body.provider, "model": body.model,
+            "base_url": body.base_url.strip(), "key": key,
+            "fallback_provider": body.fallback_provider,
+            "fallback_model": body.fallback_model,
+            "fallback_base_url": body.fallback_base_url.strip(),
+            "fallback_key": fb_key,
+        })
+        s.audit.record(user.name, "ai_settings", {
+            "provider": body.provider, "has_key": bool(key),
+            "fallback_provider": body.fallback_provider, "has_fallback_key": bool(fb_key),
+        })
         return {"ok": True}
 
-    @app.post("/api/assistant")
-    def ask(body: Subject, user: User = ANALYST) -> dict[str, str]:
+    @app.post("/api/settings/ai/test")
+    def test_ai(body: AiTestRequest, user: User = ADMIN) -> dict[str, Any]:
         saved = _ai_settings(s)
-        provider = saved.get("provider", "")
-        if provider != "ollama" and not saved.get("key"):
+        if body.target == "fallback":
+            fb = saved.get("fallback_provider", "")
+            if not fb:
+                raise HTTPException(409, "No fallback API provider configured")
+            secret = _unprotect(saved["fallback_key"]) if saved.get("fallback_key") else ""
+            return _online(assistant.test_connection, fb, secret,
+                           saved.get("fallback_model", ""),
+                           base_url=saved.get("fallback_base_url", ""))
+        provider = saved.get("provider", "ollama")
+        secret = _unprotect(saved["key"]) if provider != "ollama" and saved.get("key") else ""
+        return _online(assistant.test_connection, provider, secret,
+                       saved.get("model", ""), base_url=saved.get("base_url", ""))
+
+    @app.post("/api/assistant")
+    def ask(body: Subject, user: User = ANALYST) -> dict[str, Any]:
+        saved = _ai_settings(s)
+        provider = saved.get("provider", "ollama")
+        fb = saved.get("fallback_provider", "")
+        if provider not in ("ollama", "openai_compatible") and not saved.get("key"):
             raise HTTPException(409, "Add your AI provider key or select local Ollama first")
         context = assistant.context_for(_subject(s, body))
-        secret = "" if provider == "ollama" else _unprotect(saved["key"])
-        answer = _online(assistant.ask, provider, secret,
-                         saved.get("model", ""), body.question, context)
-        s.audit.record(user.name, "ai_question", {"provider": provider, "about": body.id})
-        return {"answer": answer}
+        secret = _unprotect(saved["key"]) if provider != "ollama" and saved.get("key") else ""
+        fb_secret = _unprotect(saved["fallback_key"]) if fb and saved.get("fallback_key") else ""
+        res = _online(
+            assistant.ask_with_fallback, provider, secret,
+            saved.get("model", ""), body.question, context,
+            base_url=saved.get("base_url", ""),
+            fallback_provider=fb, fallback_key=fb_secret,
+            fallback_model=saved.get("fallback_model", ""),
+            fallback_base_url=saved.get("fallback_base_url", ""),
+        )
+        s.audit.record(user.name, "ai_question", {
+            "provider": res["used_provider"], "fallback_used": res["fallback_used"],
+            "about": body.id,
+        })
+        return res
 
 
 def _exports(app: FastAPI, s: Services) -> None:

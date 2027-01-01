@@ -1,9 +1,10 @@
-"""Explain findings. Works offline; an AI provider is optional and uses the user's own key."""
+"""Explain findings. Works offline; supports local Ollama plus BYO API providers & fallback."""
 
 from __future__ import annotations
 
 import json
 from typing import Any
+from urllib.parse import urlsplit
 
 from .net import NetworkError, fetch
 
@@ -17,9 +18,13 @@ SYSTEM = (
 DEFAULT_MODELS = {
     "anthropic": "claude-sonnet-4-20250514",
     "gemini": "gemini-flash-latest",
+    "openai": "gpt-4o-mini",
+    "openai_compatible": "gpt-4o-mini",
     "ollama": "llama3.2",
 }
 OLLAMA_DEFAULT_URL = "http://127.0.0.1:11434"
+OPENAI_DEFAULT_URL = "https://api.openai.com/v1"
+CLOUD_PROVIDERS = ("openai", "anthropic", "gemini", "openai_compatible")
 
 
 def explain(subject: dict[str, Any]) -> str:
@@ -57,7 +62,7 @@ def context_for(subject: dict[str, Any]) -> str:
 def list_ollama_models(base_url: str = OLLAMA_DEFAULT_URL) -> list[str]:
     """List locally installed Ollama models (loopback-only, never hits the internet)."""
     url = f"{base_url.rstrip('/')}/api/tags"
-    reply = json.loads(fetch(url, timeout=5, allow_local_http=True))
+    reply = json.loads(fetch(url, timeout=3, allow_local_http=True))
     return [str(m.get("name", "")) for m in reply.get("models") or [] if m.get("name")]
 
 
@@ -85,8 +90,18 @@ def retrieve_context(query: str, alerts: list[dict[str, Any]],
     return [text for _, text in scored[:6]]
 
 
+def _validate_base_url(base_url: str, *, allow_local: bool = False) -> str:
+    clean = base_url.strip().rstrip("/")
+    parsed = urlsplit(clean)
+    if parsed.scheme == "https" and parsed.netloc:
+        return clean
+    if allow_local and parsed.scheme == "http" and parsed.hostname in ("127.0.0.1", "localhost", "::1"):
+        return clean
+    raise NetworkError("Base URL must use https:// (http:// is allowed only for localhost/127.0.0.1)")
+
+
 def ask(provider: str, key: str, model: str, question: str, context: str,
-        *, ollama_url: str = OLLAMA_DEFAULT_URL) -> str:
+        *, ollama_url: str = OLLAMA_DEFAULT_URL, base_url: str = "") -> str:
     prompt = f"DATA:\n{context}\n\nQUESTION: {question[:2000]}"
     model = model or DEFAULT_MODELS.get(provider, "")
     if provider == "anthropic":
@@ -106,6 +121,19 @@ def ask(provider: str, key: str, model: str, question: str, context: str,
             {"x-goog-api-key": key}))
         candidates = reply.get("candidates") or [{}]
         parts = [p.get("text", "") for p in candidates[0].get("content", {}).get("parts", [])]
+    elif provider in ("openai", "openai_compatible"):
+        root = OPENAI_DEFAULT_URL if provider == "openai" else _validate_base_url(
+            base_url or OPENAI_DEFAULT_URL, allow_local=True)
+        endpoint = root if root.endswith("/chat/completions") else f"{root}/chat/completions"
+        headers = {"Authorization": f"Bearer {key}"} if key else {}
+        reply = json.loads(fetch(
+            endpoint,
+            {"model": model, "temperature": 0.2, "max_tokens": 1500,
+             "messages": [{"role": "system", "content": SYSTEM},
+                          {"role": "user", "content": prompt}]},
+            headers, allow_local_http=endpoint.startswith(("http://127.0.0.1", "http://localhost"))))
+        choices = reply.get("choices") or [{}]
+        parts = [str((choices[0].get("message") or {}).get("content", ""))]
     elif provider == "ollama":
         reply = json.loads(fetch(
             f"{ollama_url.rstrip('/')}/api/chat",
@@ -120,3 +148,55 @@ def ask(provider: str, key: str, model: str, question: str, context: str,
     if not answer:
         raise NetworkError("The provider returned no answer")
     return answer
+
+
+def ask_with_fallback(
+    provider: str,
+    key: str,
+    model: str,
+    question: str,
+    context: str,
+    *,
+    base_url: str = "",
+    ollama_url: str = OLLAMA_DEFAULT_URL,
+    fallback_provider: str = "",
+    fallback_key: str = "",
+    fallback_model: str = "",
+    fallback_base_url: str = "",
+) -> dict[str, Any]:
+    """Ask the configured provider; if Ollama is unreachable, seamlessly use the API fallback."""
+    try:
+        answer = ask(provider, key, model, question, context,
+                     ollama_url=ollama_url, base_url=base_url)
+        return {"answer": answer, "used_provider": provider, "fallback_used": False}
+    except NetworkError as primary_error:
+        can_fallback = (
+            provider == "ollama"
+            and fallback_provider in CLOUD_PROVIDERS
+            and (fallback_key or fallback_provider == "openai_compatible")
+        )
+        if not can_fallback:
+            if provider == "ollama":
+                raise NetworkError(
+                    "Ollama is not running on 127.0.0.1:11434. "
+                    "Add a fallback API provider (OpenAI, Gemini, Anthropic, or OpenAI-compatible) "
+                    "under Settings, or click Explain offline."
+                ) from primary_error
+            raise
+        answer = ask(fallback_provider, fallback_key, fallback_model, question, context,
+                     base_url=fallback_base_url)
+        return {"answer": answer, "used_provider": fallback_provider, "fallback_used": True}
+
+
+def test_connection(provider: str, key: str = "", model: str = "", *,
+                    base_url: str = "", ollama_url: str = OLLAMA_DEFAULT_URL) -> dict[str, Any]:
+    """Verify reachability and credentials with a minimal check (never logs keys)."""
+    if provider == "ollama":
+        models = list_ollama_models(ollama_url)
+        return {"ok": True, "provider": "ollama", "models": models,
+                "detail": f"Connected ({len(models)} local model(s) found)"}
+    if not key and provider != "openai_compatible":
+        raise NetworkError("API key is required for this provider")
+    reply = ask(provider, key, model, "Reply with the single word OK.",
+                '{"check":"connectivity"}', base_url=base_url, ollama_url=ollama_url)
+    return {"ok": True, "provider": provider, "detail": f"Connected ({reply[:40]})"}

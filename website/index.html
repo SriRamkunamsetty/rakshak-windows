@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RAKSHAK for Windows — Download &amp; Overview</title>
+  <link rel="icon" type="image/png" href="assets/rakshak_logo.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="spotlight" id="spotlight"></div>
+  <div class="scroll-bar" id="scrollBar"></div>
+
+  <header class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="#top">
+        <img src="assets/rakshak_logo.png" alt="RAKSHAK logo">
+        <span>RAKSHAK<small>FOR WINDOWS v0.3.0</small></span>
+      </a>
+      <nav class="nav-links">
+        <a href="#install">How It Runs</a>
+        <a href="#showcase">Live UI</a>
+        <a href="#features">Capabilities</a>
+        <a href="#proof">Verified Proof</a>
+        <a href="https://github.com/SriRamkunamsetty/rakshak-windows" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+      <a class="btn btn-primary btn-sm js-download" href="downloads/RAKSHAK-Setup-0.3.0.exe" download="RAKSHAK-Setup-0.3.0.exe">
+        Download .exe
+      </a>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="reveal in">
+        <div class="eyebrow"><span class="pulse-dot"></span>Offline-First Endpoint Security &bull; v0.3.0</div>
+        <h1>Download. Install.<br><span class="grad">Protected immediately.</span></h1>
+        <p class="hero-copy">
+          RAKSHAK is an offline-first Windows endpoint security application. Download one
+          complete installer &mdash; no Python, no virtual environments, no terminal setup, and no mandatory API key.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary btn-lg js-download" href="downloads/RAKSHAK-Setup-0.3.0.exe" download="RAKSHAK-Setup-0.3.0.exe">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download for Windows (x64)
+          </a>
+          <a class="btn btn-lg" href="#showcase">Explore Live UI</a>
+        </div>
+        <div class="dl-meta">
+          <span><b>File:</b> RAKSHAK-Setup-0.3.0.exe</span>
+          <span><b>Size:</b> ~32 MB</span>
+          <span><b>OS:</b> Windows 10 / 11 (64-bit)</span>
+          <span><b>Offline-first</b></span>
+        </div>
+      </div>
+
+      <div class="hero-visual reveal in">
+        <div class="radar">
+          <div class="radar-sweep"></div>
+          <div class="ring r1"></div>
+          <div class="ring r2"></div>
+          <div class="ring r3"></div>
+          <div class="shield-core">
+            <img src="assets/rakshak_logo.png" alt="RAKSHAK shield">
+          </div>
+        </div>
+        <div class="orb-chip c-tl">5 / 5 Sensors<small>Live Windows Telemetry</small></div>
+        <div class="orb-chip c-tr">YARA 4.5.4<small>Bundled &amp; Active</small></div>
+        <div class="orb-chip c-bl">HMAC-SHA256<small>Signed Audit Chain</small></div>
+        <div class="orb-chip c-br">7 / 8 Win11<small>Elevated Checks Passed</small></div>
+      </div>
+    </section>
+
+    <!-- STATS -->
+    <div class="stats reveal">
+      <div class="stat"><div class="num" data-count="107">0</div><div class="lbl">Automated Tests Passing</div></div>
+      <div class="stat"><div class="num" data-count="26" data-suffix="/29">0</div><div class="lbl">Features Code-Complete</div></div>
+      <div class="stat"><div class="num" data-count="59">0</div><div class="lbl">SHA-256 Verified Files</div></div>
+      <div class="stat"><div class="num" data-count="0">0</div><div class="lbl">Ruff &amp; Bandit Issues</div></div>
+    </div>
+
+    <!-- ZERO-SETUP INSTALL -->
+    <section id="install" class="reveal">
+      <div class="sec-head">
+        <div class="sec-k">Zero Manual Setup</div>
+        <h2>Runs like a normal Windows application</h2>
+        <p>Everything is bundled inside one Inno Setup package: Python runtime, WebView2 bridge, YARA 4.5.4, Sigma rules, ATT&amp;CK database, and UI.</p>
+      </div>
+      <div class="steps">
+        <article class="step tilt">
+          <div class="step-num">1</div>
+          <h3>Click Download</h3>
+          <p>Downloads <code>RAKSHAK-Setup-0.3.0.exe</code> (~32 MB) directly to your Downloads folder with zero sign-up or license keys.</p>
+        </article>
+        <article class="step tilt">
+          <div class="step-num">2</div>
+          <h3>Run the Installer</h3>
+          <p>Double-click and click Next &rarr; Install. Sets up the app folder, Start Menu shortcut, and protected <code>%ProgramData%\RAKSHAK</code> data directory.</p>
+        </article>
+        <article class="step tilt">
+          <div class="step-num">3</div>
+          <h3>Launch Immediately</h3>
+          <p>RAKSHAK opens automatically at the end of setup with live monitoring, static APK scanning, MITRE ATT&amp;CK map, and local audit trail ready.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE SCREENSHOT SHOWCASE -->
+    <section id="showcase" class="reveal">
+      <div class="sec-head">
+        <div class="sec-k">Real Windows 11 Captures</div>
+        <h2>Interactive App Preview</h2>
+        <p>Every screen below is a real capture from the running RAKSHAK desktop app &mdash; zero mockups.</p>
+      </div>
+      <div class="theater">
+        <div class="tab-row" id="shotTabs">
+          <button class="tab active" data-img="assets/ui_overview.png" data-title="Overview Dashboard" data-desc="Live critical/high counts, inline firewall TTL selector, 5-agent triage trigger, and 5/5 monitor status.">Overview</button>
+          <button class="tab" data-img="assets/ui_alerts.png" data-title="Actionable Alerts" data-desc="SQL injection, LSASS memory access (T1003.001), registry persistence (T1547.001), and disguised files (T1036.007).">Alerts</button>
+          <button class="tab" data-img="assets/ui_mitre.png" data-title="MITRE ATT&amp;CK Map" data-desc="60+ offline Enterprise and Mobile technique names (including T1414/T1429) with live severity hit highlights.">ATT&amp;CK Map</button>
+          <button class="tab" data-img="assets/ui_incidents.png" data-title="Incident Graph" data-desc="Shared-entity clustering connecting brute force and SQL injection via IP 185.220.101.5 with CERT-In draft export.">Incidents</button>
+          <button class="tab" data-img="assets/ui_apk_report.png" data-title="Dual-Score APK Scanner" data-desc="Real static scan of trojan_like_sample.apk showing 100/100 threat score, 95/100 weakness score, and PDF/STIX/Sigma exports.">APK Report</button>
+          <button class="tab" data-img="assets/ui_response.png" data-title="Guided Response &amp; Safe List" data-desc="Approval queue, Disable Local Account card, TTL expiry, and auto-protected host IPs, gateway, and DNS servers.">Response</button>
+          <button class="tab" data-img="assets/ui_audit.png" data-title="Signed Audit Trail" data-desc="DPAPI-protected HMAC-SHA256 hash chain with JSON &amp; CSV anchor exports to detect tampering or truncation.">Audit Trail</button>
+          <button class="tab" data-img="assets/ui_monitors.png" data-title="Live Monitors" data-desc="Honest collector health for Event Log/Sysmon, Processes, Network, Files/Canaries, Startup &amp; Registry, UEBA, and Queue drops.">Monitors</button>
+        </div>
+        <div class="screen-wrap">
+          <img id="shotImg" src="assets/ui_overview.png" alt="RAKSHAK Overview Dashboard">
+        </div>
+        <div class="screen-cap">
+          <div><strong id="shotTitle">Overview Dashboard</strong> &mdash; <span id="shotDesc">Live critical/high counts, inline firewall TTL selector, 5-agent triage trigger, and 5/5 monitor status.</span></div>
+          <span>Offline WebView2 UI &bull; Zero CDN calls</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ANIMATED PIPELINE -->
+    <section class="reveal">
+      <div class="sec-head">
+        <div class="sec-k">Live Pipeline</div>
+        <h2>From Windows Signal to Safe Containment</h2>
+        <p>Every event moves through a bounded 10,000-item queue with subscriber error isolation.</p>
+      </div>
+      <div class="pipe">
+        <div class="pipe-node"><div class="pipe-badge">01</div><h4>Observe</h4><p>Event Log, Sysmon, Processes, Network, Watchdog + USB, Canaries, Registry.</p></div>
+        <div class="pipe-node"><div class="pipe-badge">02</div><h4>Queue</h4><p>Non-blocking 10,000-item buffer with drop counter visible on Monitors.</p></div>
+        <div class="pipe-node"><div class="pipe-badge">03</div><h4>Detect</h4><p>Strict Sigma rules, LRU stateful engine, YARA 4.5.4, UEBA baselines, IOCs.</p></div>
+        <div class="pipe-node"><div class="pipe-badge">04</div><h4>Correlate</h4><p>600s merge window, entity graph, MITRE heatmap, 5-agent dossiers.</p></div>
+        <div class="pipe-node"><div class="pipe-badge">05</div><h4>Respond</h4><p>Safe list check, approval queue, TTL expiry, undo, HMAC-SHA256 audit.</p></div>
+      </div>
+      <div class="pipe-bar"></div>
+    </section>
+
+    <!-- CAPABILITIES -->
+    <section id="features" class="reveal">
+      <div class="sec-head">
+        <div class="sec-k">Engineering Depth</div>
+        <h2>Built for Real Security Work</h2>
+        <p>No fake scores, no cloud lock-in, and honest controls throughout.</p>
+      </div>
+      <div class="grid-3">
+        <article class="feat tilt"><div class="feat-tag">Monitoring</div><h3>Two-Process Windows Service</h3><p>Verified running on Windows 11 under <code>LocalSystem</code> with NTFS-locked <code>%ProgramData%\RAKSHAK</code> and isolated scan workers.</p></article>
+        <article class="feat tilt"><div class="feat-tag">Detection</div><h3>Strict Sigma + YARA 4.5.4</h3><p>12 curated Windows Sigma rules, LRU state protection, and real compiled YARA rules across dropped files and APKs.</p></article>
+        <article class="feat tilt"><div class="feat-tag">Mobile Analysis</div><h3>Dual-Score APK Engine</h3><p>Separates malicious intent from common coding mistakes inside a spawned worker with actual decompressed ZIP caps.</p></article>
+        <article class="feat tilt"><div class="feat-tag">AI &amp; Fallback</div><h3>Ollama + Multi-API Fallback</h3><p>Runs locally on Ollama by default, with automatic fallback to OpenAI, Gemini, Anthropic, or OpenAI-compatible APIs (DPAPI-encrypted keys).</p></article>
+        <article class="feat tilt"><div class="feat-tag">Containment</div><h3>Reversible, Approval-Gated</h3><p>Firewall blocks with TTL reaper, NTFS quarantine ACLs, process stop, and local account disable &mdash; all guarded by a dynamic safe list.</p></article>
+        <article class="feat tilt"><div class="feat-tag">Integrity</div><h3>Ed25519 Signed Updates</h3><p>SHA-256 build manifest verified across all 59 package files plus Ed25519-signed release manifests and atomic rollback swaps.</p></article>
+      </div>
+    </section>
+
+    <!-- REAL ELEVATED WINDOWS 11 PROOF -->
+    <section id="proof" class="reveal">
+      <div class="sec-head">
+        <div class="sec-k">Hardware Verified</div>
+        <h2>Real Elevated Windows 11 Test Results</h2>
+        <p>Recorded directly from <code>scripts/verify_elevated_windows.ps1 -TestAccount -TestService</code> on Windows 11 (build 26300).</p>
+      </div>
+      <div class="proof">
+        <div class="proof-item"><div><strong>Security Event Log</strong><small>Readable live (latest EventId=5379)</small></div><span class="pill pill-ok">PASS</span></div>
+        <div class="proof-item"><div><strong>Firewall netsh add / show / undo</strong><small>Doc IP 45.33.32.156 added &amp; removed cleanly</small></div><span class="pill pill-ok">PASS</span></div>
+        <div class="proof-item"><div><strong>NTFS Quarantine ACL lock / unlock</strong><small>icacls SYSTEM + Administrators verified (exit=0)</small></div><span class="pill pill-ok">PASS</span></div>
+        <div class="proof-item"><div><strong>Local Account disable / enable</strong><small>Temporary user disabled, re-enabled &amp; deleted</small></div><span class="pill pill-ok">PASS</span></div>
+        <div class="proof-item"><div><strong>Windows Service Lifecycle</strong><small>RAKSHAKService installed &amp; verified Running</small></div><span class="pill pill-ok">PASS</span></div>
+        <div class="proof-item"><div><strong>HMAC-SHA256 Audit Chain</strong><small>CLI verify-audit &mdash; INTACT (7 entries checked)</small></div><span class="pill pill-ok">PASS</span></div>
+        <div class="proof-item"><div><strong>SHA-256 Build Manifest</strong><small>59 / 59 package files verified, 0 modified</small></div><span class="pill pill-ok">PASS</span></div>
+        <div class="proof-item"><div><strong>Sysmon Operational (Optional)</strong><small>Opt-in Microsoft driver; skipped cleanly when absent</small></div><span class="pill pill-opt">OPTIONAL</span></div>
+      </div>
+    </section>
+
+    <!-- FINAL DOWNLOAD CTA -->
+    <section class="reveal">
+      <div class="dl-box">
+        <div class="sec-k">Direct Windows Download</div>
+        <h2>Get RAKSHAK for Windows</h2>
+        <p>One complete ~32 MB installer with everything bundled. Double-click to install, launch immediately, and explore live security telemetry offline.</p>
+        <div class="cta-row" style="justify-content:center;">
+          <a class="btn btn-primary btn-lg js-download" href="downloads/RAKSHAK-Setup-0.3.0.exe" download="RAKSHAK-Setup-0.3.0.exe">
+            Download RAKSHAK-Setup-0.3.0.exe
+          </a>
+          <a class="btn btn-lg" href="https://github.com/SriRamkunamsetty/rakshak-windows" target="_blank" rel="noopener">View Source on GitHub</a>
+        </div>
+        <div class="hash-box">
+          <span id="shaValue" data-sha="0e345a0632653a70c995b16053e0d9c449abf56e306ccfcb3e2cfa0b055b1cd6">SHA-256: 0e345a0632653a70c995b16053e0d9c449abf56e306ccfcb3e2cfa0b055b1cd6</span>
+          <button class="btn btn-sm" id="copySha" type="button">Copy SHA-256</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="foot-inner" style="justify-content:center; text-align:center;">
+      <div>&copy; 2027 <strong>Mohan Sriram Kunamsetty</strong>. All rights reserved.</div>
+    </div>
+  </footer>
+
+  <!-- DOWNLOAD GUIDE MODAL -->
+  <div class="modal-bg" id="dlModal" role="dialog" aria-modal="true" aria-labelledby="dlTitle">
+    <div class="modal">
+      <h3 id="dlTitle">Downloading RAKSHAK-Setup-0.3.0.exe</h3>
+      <p>Your browser has started downloading the complete Windows installer. Follow these three quick steps:</p>
+      <ol>
+        <li>Open <strong>RAKSHAK-Setup-0.3.0.exe</strong> from your Downloads folder.</li>
+        <li>Click <strong>Next &rarr; Install</strong> (no Python, pip, or terminal commands needed).</li>
+        <li>Leave <strong>Launch RAKSHAK</strong> checked &mdash; the app opens immediately.</li>
+      </ol>
+      <div class="modal-note">
+        <strong>Note:</strong> Because this release build is not signed with a paid CA certificate, Windows SmartScreen may show a prompt &mdash; click <em>More info &rarr; Run anyway</em>. The release manifest is verified with Ed25519 + SHA-256 signatures.
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:10px;">
+        <button class="btn btn-primary btn-sm" id="closeModal" type="button">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

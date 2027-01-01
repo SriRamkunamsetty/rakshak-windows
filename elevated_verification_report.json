@@ -1,0 +1,48 @@
+﻿{
+    "timestamp":  "2027-01-01T16:22:52.3690923+05:30",
+    "repo_root":  "C:\\Users\\Srija\\mystudies\\projects\\rakshak-windows-v0.3\\rakshak-windows",
+    "os":  "Microsoft Windows NT 10.0.26300.0",
+    "is_admin":  true,
+    "checks":  [
+                   {
+                       "name":  "Security Event Log",
+                       "passed":  true,
+                       "detail":  "Readable (latest EventId=5379)"
+                   },
+                   {
+                       "name":  "Sysmon Operational",
+                       "passed":  false,
+                       "detail":  "Not installed (opt-in: sysmon64.exe -accepteula -i rakshak\\rules\\sysmon-config.xml)"
+                   },
+                   {
+                       "name":  "Firewall netsh add/show/undo",
+                       "passed":  true,
+                       "detail":  "add=True delete=True"
+                   },
+                   {
+                       "name":  "NTFS Quarantine ACL lock/unlock",
+                       "passed":  true,
+                       "detail":  "exit=0"
+                   },
+                   {
+                       "name":  "Local account disable/enable",
+                       "passed":  true,
+                       "detail":  "user=rkshk_tmp_4430 disabled=True reenabled=True"
+                   },
+                   {
+                       "name":  "Windows Service lifecycle",
+                       "passed":  true,
+                       "detail":  "status=Running"
+                   },
+                   {
+                       "name":  "CLI verify-audit",
+                       "passed":  true,
+                       "detail":  "INTACT (7 entries checked)"
+                   },
+                   {
+                       "name":  "SHA-256 build manifest",
+                       "passed":  true,
+                       "detail":  "{ \"ok\": true, \"checked\": 59, \"modified\": [], \"missing\": [] }"
+                   }
+               ]
+}
